@@ -124,7 +124,7 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Project rules and scope
 - [x] GitHub remote
 - [x] README / roadmap
-- [ ] App skeleton
+- [x] App skeleton
 - [ ] Audio load → melody notes
 - [ ] Key / scale detection
 - [ ] Chord generation + MIDI export
@@ -134,9 +134,18 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Run
 
-Not runnable yet — project skeleton comes next.
+Requires Python 3.11+.
 
-When it exists, this section will cover install, model/cache notes (if any), and how to analyze a sample loop.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+fl-chord-key
+fl-chord-key --version
+pytest
+```
+
+Audio analysis is not wired up yet. The CLI currently prints status only; passing a file path exits with a clear “not implemented” message until the next roadmap step (audio load).
 
 ---
 
