@@ -1,8 +1,8 @@
 """Command-line entry point for the app.
 
 Running `python -m fl_chord_key` or the `fl-chord-key` script lands here.
-Today it can load an audio file and print basic info. Later steps will
-add pitch → key/scale → chords → MIDI on top of that buffer.
+Today it loads audio, extracts melody notes (pYIN), and prints a summary.
+Later steps add key/scale → chords → MIDI on top of those notes.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import sys
 
 from fl_chord_key import __version__
 from fl_chord_key.audio import AudioLoadError, load_audio
+from fl_chord_key.pitch import extract_melody_notes
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -52,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
         print("Usage: fl-chord-key path\\to\\loop.wav")
-        print("Loaded audio → (next) melody notes → key/scale → chords → MIDI")
+        print("Loaded audio → melody notes → (next) key/scale → chords → MIDI")
         return 0
 
     # Pipeline stage 1: turn the file into a normalized mono buffer.
@@ -67,7 +68,21 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  channels in : {buffer.source_channels} (analysis uses mono)")
     print(f"  samples     : {buffer.num_samples}")
     print(f"  duration    : {buffer.duration_seconds:.3f} s")
-    print("Next step on the roadmap: melody pitch extraction.")
+
+    # Pipeline stage 2: melody pitch → timed note events.
+    notes = extract_melody_notes(buffer)
+    print(f"Melody notes : {len(notes)}")
+    if not notes:
+        print("  (none detected — try a clearer pitched loop)")
+    else:
+        for note in notes:
+            print(
+                f"  {note.name:4}  MIDI {note.midi:3}  "
+                f"{note.start_s:.3f}–{note.end_s:.3f}s  "
+                f"conf={note.confidence:.2f}"
+            )
+
+    print("Next step on the roadmap: key / scale detection.")
     return 0
 
 

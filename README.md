@@ -126,7 +126,8 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] README / roadmap
 - [x] App skeleton
 - [x] Audio load (normalized mono buffer)
-- [ ] Melody notes → key / scale detection
+- [x] Melody pitch extraction (timed note events via librosa pYIN)
+- [ ] Key / scale detection
 - [ ] Chord generation + MIDI export
 - [ ] Desktop sidecar UI
 
@@ -170,6 +171,8 @@ pytest
 ```
 
 `.wav` / `.flac` / `.ogg` load via `soundfile`. `.mp3` loads via a **bundled ffmpeg** (`imageio-ffmpeg`) — no separate ffmpeg install needed.
+
+Passing a file loads audio and runs **melody pitch extraction** (librosa pYIN), printing timed note events (e.g. A4 / MIDI 69 on the sine fixture).
 
 You do **not** need to bring your own loop yet — fixtures include a short A4 sine as WAV (and MP3 is created automatically by tests if missing).
 

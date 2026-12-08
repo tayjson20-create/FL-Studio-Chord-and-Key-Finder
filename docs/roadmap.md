@@ -13,7 +13,7 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 
 - [x] Project skeleton (app entry + folder layout)
 - [x] Load `.wav` / `.mp3` → normalized mono/stereo buffer
-- [ ] Melody pitch extraction → timed note events (drum-free loops first)
+- [x] Melody pitch extraction → timed note events (drum-free loops first)
 - [x] Unit/fixture test with 1–2 known sample loops
 
 ## Key & scale

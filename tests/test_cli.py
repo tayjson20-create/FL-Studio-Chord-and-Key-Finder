@@ -19,12 +19,15 @@ def test_main_without_audio_prints_version_and_exits_zero(capsys):
 
 
 def test_main_with_fixture_wav_prints_load_summary(sine_a4_wav: Path, capsys):
-    """Passing the WAV fixture should load it and print duration info."""
+    """Passing the WAV fixture should load it, extract notes, and print info."""
     assert main([str(sine_a4_wav)]) == 0
     out = capsys.readouterr().out
     assert "Loaded:" in out
     assert "22050" in out
     assert "duration" in out.lower()
+    assert "Melody notes" in out
+    # A4 sine → MIDI 69 should appear in the note list.
+    assert "MIDI  69" in out or "MIDI 69" in out
 
 
 def test_main_with_fixture_mp3_prints_load_summary(sine_a4_mp3: Path, capsys):
@@ -34,6 +37,7 @@ def test_main_with_fixture_mp3_prints_load_summary(sine_a4_mp3: Path, capsys):
     assert "Loaded:" in out
     assert "sine_a4.mp3" in out
     assert "duration" in out.lower()
+    assert "Melody notes" in out
 
 
 def test_main_with_missing_file_exits_nonzero(capsys):
