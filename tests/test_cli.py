@@ -1,6 +1,6 @@
 """Smoke tests for the CLI entry point.
 
-Checks the no-arg banner and that passing our sine fixture prints load info.
+Checks the no-arg banner and that WAV/MP3 fixtures print load info.
 """
 
 from __future__ import annotations
@@ -19,11 +19,20 @@ def test_main_without_audio_prints_version_and_exits_zero(capsys):
 
 
 def test_main_with_fixture_wav_prints_load_summary(sine_a4_wav: Path, capsys):
-    """Passing the sine fixture should load it and print duration info."""
+    """Passing the WAV fixture should load it and print duration info."""
     assert main([str(sine_a4_wav)]) == 0
     out = capsys.readouterr().out
     assert "Loaded:" in out
     assert "22050" in out
+    assert "duration" in out.lower()
+
+
+def test_main_with_fixture_mp3_prints_load_summary(sine_a4_mp3: Path, capsys):
+    """Passing the MP3 fixture should also load and print a summary."""
+    assert main([str(sine_a4_mp3)]) == 0
+    out = capsys.readouterr().out
+    assert "Loaded:" in out
+    assert "sine_a4.mp3" in out
     assert "duration" in out.lower()
 
 

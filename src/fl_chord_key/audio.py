@@ -3,19 +3,24 @@
 Reads a sound file from disk and returns a simple in-memory buffer:
 mono float samples + sample rate. Later stages (pitch, key, chords)
 will consume this buffer instead of touching the file again.
+
+WAV/FLAC/OGG use soundfile. MP3 is decoded with a bundled ffmpeg
+binary from imageio-ffmpeg (no separate ffmpeg install required).
 """
 
 from __future__ import annotations
 
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
-# Formats soundfile can decode without extra tools (ffmpeg).
+# Formats soundfile can decode directly.
 _SOUNDFILE_SUFFIXES = {".wav", ".flac", ".ogg", ".oga"}
-# MP3 usually needs an extra decoder (we try librosa → ffmpeg).
+# MP3 needs a decoder — we use the ffmpeg that imageio-ffmpeg ships.
 _MP3_SUFFIXES = {".mp3"}
 
 
@@ -55,9 +60,9 @@ class AudioLoadError(Exception):
 def load_audio(path: str | Path) -> AudioBuffer:
     """Load an audio file into a normalized mono buffer.
 
-    Supported today:
+    Supported:
       - ``.wav`` / ``.flac`` / ``.ogg`` via soundfile
-      - ``.mp3`` via librosa (needs librosa + usually ffmpeg on your PATH)
+      - ``.mp3`` via bundled ffmpeg (imageio-ffmpeg)
 
     Steps:
       1. Read the file.
@@ -100,29 +105,51 @@ def _read_with_soundfile(path: Path) -> tuple[np.ndarray, int]:
 
 
 def _read_mp3(path: Path) -> tuple[np.ndarray, int]:
-    """Read mp3 through librosa (uses ffmpeg under the hood when available)."""
+    """Decode MP3 to WAV with bundled ffmpeg, then read like any other WAV.
+
+    imageio-ffmpeg downloads/provides an ffmpeg binary for your platform,
+    so users do not need to install ffmpeg themselves for MP3 support.
+    """
     try:
-        import librosa
+        import imageio_ffmpeg
     except ImportError as exc:
         raise AudioLoadError(
-            "MP3 support needs the optional 'librosa' package "
-            "(and usually ffmpeg installed on your system). "
-            "Prefer a .wav file for now, or: pip install librosa"
+            "MP3 support needs the 'imageio-ffmpeg' package. "
+            "Reinstall with: pip install -e ."
         ) from exc
 
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+
+    # Write a temporary WAV, then reuse the soundfile path (keeps one decode story).
+    tmp_wav: str | None = None
     try:
-        # sr=None keeps the file's original sample rate; mono=False keeps
-        # channels so we can record source_channels, then we mono ourselves.
-        data, sample_rate = librosa.load(path, sr=None, mono=False)
-    except Exception as exc:
-        raise AudioLoadError(
-            f"Could not decode MP3 (is ffmpeg installed?): {path}"
-        ) from exc
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as handle:
+            tmp_wav = handle.name
 
-    # librosa returns shape (n,) for mono or (channels, n) for multi-channel.
-    if data.ndim == 2:
-        data = data.T  # → (n, channels) to match soundfile layout
-    return np.asarray(data, dtype=np.float32), int(sample_rate)
+        # -y overwrite; -i input; copy decoded PCM into the temp wav.
+        cmd = [
+            ffmpeg,
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            str(path),
+            tmp_wav,
+        ]
+        completed = subprocess.run(cmd, capture_output=True, check=False)
+        if completed.returncode != 0:
+            detail = completed.stderr.decode("utf-8", errors="replace").strip()
+            raise AudioLoadError(
+                f"Could not decode MP3: {path}"
+                + (f" ({detail})" if detail else "")
+            )
+
+        return _read_with_soundfile(Path(tmp_wav))
+    finally:
+        if tmp_wav:
+            Path(tmp_wav).unlink(missing_ok=True)
 
 
 def _to_mono(samples: np.ndarray) -> np.ndarray:

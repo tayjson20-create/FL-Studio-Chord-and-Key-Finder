@@ -13,12 +13,12 @@ authors = [{ name = "tayjson20-create" }]
 dependencies = [
     "numpy>=1.26",
     "soundfile>=0.12",
+    # Bundled ffmpeg binary — makes .mp3 loading work without a manual install.
+    "imageio-ffmpeg>=0.5",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
-# MP3 decoding (optional): needs ffmpeg installed on your system too.
-mp3 = ["librosa>=0.10"]
 
 [project.scripts]
 fl-chord-key = "fl_chord_key.__main__:main"

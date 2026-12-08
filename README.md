@@ -143,12 +143,13 @@ pip install -e ".[dev]"
 fl-chord-key
 fl-chord-key --version
 fl-chord-key .\fixtures\sine_a4.wav
+fl-chord-key .\fixtures\sine_a4.mp3
 pytest
 ```
 
-`.wav` / `.flac` / `.ogg` load via `soundfile`. For `.mp3`, install optional extras and ffmpeg: `pip install -e ".[dev,mp3]"`.
+`.wav` / `.flac` / `.ogg` load via `soundfile`. `.mp3` loads via a **bundled ffmpeg** (`imageio-ffmpeg`) — no separate ffmpeg install needed.
 
-You do **not** need to bring your own loop yet — tests generate `fixtures/sine_a4.wav` (short A4 sine) automatically.
+You do **not** need to bring your own loop yet — fixtures include a short A4 sine as WAV (and MP3 is created automatically by tests if missing).
 
 ---
 
