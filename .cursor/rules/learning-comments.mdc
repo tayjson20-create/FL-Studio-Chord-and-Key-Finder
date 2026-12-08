@@ -1,0 +1,35 @@
+---
+description: Simple learning-oriented comments on every code file
+alwaysApply: true
+---
+
+# Learning comments
+
+This repo doubles as a learning project. Every code file should be easy to read.
+
+## Required on every source file
+
+- A short **file-level docstring or top comment** stating what the file is for and where it fits in the pipeline.
+- A short docstring (or comment) on each **public function/class** explaining what it does, key inputs/outputs, and return meaning when useful.
+- Brief inline comments for non-obvious steps (why, not just what).
+
+## Style
+
+- Prefer **simple, plain language** over jargon.
+- Comment to teach — assume the reader is learning audio/music-code concepts.
+- Do **not** narrate every line (`i += 1  # add one`).
+- Keep comments accurate when code changes; update them in the same commit.
+- Tests get the same treatment: file purpose + what each test is proving.
+
+## Example
+
+```python
+def detect_key(notes: list[Note]) -> KeyResult:
+    """Guess the tonic and major/minor from melody notes.
+
+    Returns a best match plus a confidence score (0–1).
+    """
+    # Count how often each pitch class appears (C=0 … B=11).
+    counts = pitch_class_histogram(notes)
+    ...
+```
