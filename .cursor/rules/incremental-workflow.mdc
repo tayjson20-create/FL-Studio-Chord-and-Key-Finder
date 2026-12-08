@@ -1,0 +1,29 @@
+---
+description: Small-step builds, commits, and no vibe-coded mega diffs
+alwaysApply: true
+---
+
+# Incremental workflow
+
+- Work in **one small vertical step** at a time. Finish, verify, then move on.
+- Prefer readable, reviewable diffs. Never dump multi-feature / “vibe-coded” changes in one go.
+- After each working step: **commit** with a clear message (why + what), then continue.
+- Push regularly so GitHub history shows intentional progress, not one giant PR.
+- Do not expand scope mid-step: no drive-by refactors, unrelated files, or bonus features.
+- Ask before committing or pushing if the user did not explicitly request it.
+- If a step grows large, **stop and split** it before committing.
+
+## Good vs bad
+
+```text
+✅ GOOD: "Add pitch extraction stub that returns timed note events from a WAV"
+✅ GOOD: "Detect major/minor key from note histogram with confidence score"
+❌ BAD:  "Build full app: UI, Demucs, key detect, chords, MIDI export, FL drag-drop"
+```
+
+## Session habit
+
+1. Check last commit / roadmap for the next single step.
+2. Implement only that step.
+3. Verify it works (or fails clearly).
+4. Commit with a note, then take the next step.

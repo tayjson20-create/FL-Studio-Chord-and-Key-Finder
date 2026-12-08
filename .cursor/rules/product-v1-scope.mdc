@@ -1,0 +1,35 @@
+---
+description: v1 product scope — melody to key/scale and chords for FL Studio
+alwaysApply: true
+---
+
+# Product v1 scope
+
+Local desktop sidecar for FL Studio producers.
+
+## Goal
+
+Given an **instrumental melody/loop**:
+
+1. Detect **key** and **specific scale** (with confidence; allow alternatives).
+2. Generate a **fitting chord progression** (labeled + MIDI export).
+
+## In scope for v1
+
+- Instrumentals only (no vocals).
+- Prefer **drum-free** melodic loops; optional drum stripping is later.
+- Explainable pipeline: melody extract → key/scale → chord generation.
+- Simple chord vocabulary first (triads + basic 7ths), diatonic to the scale.
+- Export usable MIDI; FL drag-and-drop can follow once export works.
+
+## Out of scope for v1 (do not add unless asked)
+
+- Vocals / lyric handling
+- Cloud APIs or paid model credits
+- Full Scaler-style plugin suite or DAW hosting
+- Fancy voicing packs (Drop-2, open, etc.) before core detection works
+- Full-song / dense mixed-track perfection
+
+## Design north star
+
+Melody-led accompaniment, not blind full-mix audio-to-MIDI cleanup.
