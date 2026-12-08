@@ -1,9 +1,11 @@
 """Smoke tests for the CLI entry point.
 
-These do not analyze audio yet. They only check that `main()` behaves
-predictably before the pipeline is wired up — useful as a learning
-baseline and as a guard against breaking the command-line interface.
+Checks the no-arg banner and that passing our sine fixture prints load info.
 """
+
+from __future__ import annotations
+
+from pathlib import Path
 
 from fl_chord_key.__main__ import main
 
@@ -11,15 +13,22 @@ from fl_chord_key.__main__ import main
 def test_main_without_audio_prints_version_and_exits_zero(capsys):
     """With no args, print status to stdout and exit successfully (0)."""
     assert main([]) == 0
-    # capsys captures what was printed during the call above.
     out = capsys.readouterr().out
     assert "fl-chord-key 0.1.0" in out
-    assert "key/scale" in out
+    assert "Usage:" in out
 
 
-def test_main_with_audio_path_exits_nonzero_until_loader_exists(capsys):
-    """Passing a path should fail clearly until audio loading exists."""
-    assert main(["loop.wav"]) == 1
+def test_main_with_fixture_wav_prints_load_summary(sine_a4_wav: Path, capsys):
+    """Passing the sine fixture should load it and print duration info."""
+    assert main([str(sine_a4_wav)]) == 0
+    out = capsys.readouterr().out
+    assert "Loaded:" in out
+    assert "22050" in out
+    assert "duration" in out.lower()
+
+
+def test_main_with_missing_file_exits_nonzero(capsys):
+    """Bad paths should fail with a clear error and exit code 1."""
+    assert main(["missing_file_xyz.wav"]) == 1
     err = capsys.readouterr().err
-    assert "loop.wav" in err
-    assert "not implemented" in err.lower()
+    assert "Error:" in err

@@ -125,8 +125,8 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] GitHub remote
 - [x] README / roadmap
 - [x] App skeleton
-- [ ] Audio load → melody notes
-- [ ] Key / scale detection
+- [x] Audio load (normalized mono buffer)
+- [ ] Melody notes → key / scale detection
 - [ ] Chord generation + MIDI export
 - [ ] Desktop sidecar UI
 
@@ -142,10 +142,13 @@ python -m venv .venv
 pip install -e ".[dev]"
 fl-chord-key
 fl-chord-key --version
+fl-chord-key .\fixtures\sine_a4.wav
 pytest
 ```
 
-Audio analysis is not wired up yet. The CLI currently prints status only; passing a file path exits with a clear “not implemented” message until the next roadmap step (audio load).
+`.wav` / `.flac` / `.ogg` load via `soundfile`. For `.mp3`, install optional extras and ffmpeg: `pip install -e ".[dev,mp3]"`.
+
+You do **not** need to bring your own loop yet — tests generate `fixtures/sine_a4.wav` (short A4 sine) automatically.
 
 ---
 

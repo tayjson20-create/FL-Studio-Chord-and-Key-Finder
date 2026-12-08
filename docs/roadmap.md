@@ -12,9 +12,9 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 ## Pipeline foundation
 
 - [x] Project skeleton (app entry + folder layout)
-- [ ] Load `.wav` / `.mp3` → normalized mono/stereo buffer
+- [x] Load `.wav` / `.mp3` → normalized mono/stereo buffer
 - [ ] Melody pitch extraction → timed note events (drum-free loops first)
-- [ ] Unit/fixture test with 1–2 known sample loops
+- [x] Unit/fixture test with 1–2 known sample loops
 
 ## Key & scale
 

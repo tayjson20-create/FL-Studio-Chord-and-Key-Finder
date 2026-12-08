@@ -10,10 +10,15 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "tayjson20-create" }]
-dependencies = []
+dependencies = [
+    "numpy>=1.26",
+    "soundfile>=0.12",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+# MP3 decoding (optional): needs ffmpeg installed on your system too.
+mp3 = ["librosa>=0.10"]
 
 [project.scripts]
 fl-chord-key = "fl_chord_key.__main__:main"
