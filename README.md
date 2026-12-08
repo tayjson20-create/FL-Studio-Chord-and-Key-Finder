@@ -1,33 +1,145 @@
-# FL Melody → Chords
+# FL Studio Chord & Key Finder
 
-Local desktop sidecar that takes an **instrumental melody/loop**, detects **key + scale**, and generates a **fitting chord progression** as labeled chords and MIDI for FL Studio.
+A lightweight, local desktop sidecar for FL Studio producers.
 
-> Status: early bootstrap. Pipeline and UI are not implemented yet — see [`docs/roadmap.md`](docs/roadmap.md).
+**v1 goal:** given an instrumental melody or melodic loop, detect the **key and specific scale**, then generate a **fitting chord progression** you can drop into your project as MIDI.
 
-## v1 goal
+> Status: early bootstrap. Product scope and roadmap are defined; the analysis pipeline and UI are not built yet. See [`docs/roadmap.md`](docs/roadmap.md).
 
-1. Drop in a drum-free (preferred) instrumental `.wav` / `.mp3`
-2. Get key + scale with confidence (and alternatives)
-3. Get diatonic chords that support the melody
-4. Export `.mid` you can use in FL Studio
+---
 
-## Not in v1
+## The problem
 
-- Vocals
-- Cloud APIs
-- Fancy voicing packs / full Scaler-style suite
-- Perfect analysis of dense full mixes
+When you have a melody or instrumental loop and want chords under it, the usual tools fight you:
 
-## Pipeline (planned)
+- Generic audio-to-MIDI fills the Piano Roll with ghost notes from overtones, reverb, and (if present) drums.
+- Key/scale guessing is often a blunt “major vs minor” guess with no confidence.
+- Chord tools either lock you into a paid plugin workflow or treat the track like raw frequencies instead of a melody that implies harmony.
+
+This project aims at one job only: **melody in → key/scale + usable chords out**, locally, in a form that fits an FL Studio workflow.
+
+---
+
+## What version 1 hopes to achieve
+
+v1 is a focused portfolio/side project, not a commercial Scaler competitor. Success means a producer can do this loop reliably:
+
+1. **Drop in** an instrumental `.wav` or `.mp3` (preferably a drum-free melodic loop).
+2. **See the key and scale** — e.g. `D Dorian` — with a confidence score and sensible alternatives when the answer is ambiguous.
+3. **See a chord strip** that supports that melody (labels like `Fm7 → DbMaj7 → AbMaj7 → Eb`).
+4. **Export MIDI** for those chords and bring it into FL Studio’s Channel Rack / Piano Roll.
+
+### Inputs (v1)
+
+| Preferred | Acceptable later / harder |
+|-----------|---------------------------|
+| Drum-free melodic instrumentals | Loops that also contain drums |
+| Clear pitched melody / lead / keys | Dense full-mix beats |
+| Short loops / phrases | Full-song analysis |
+
+**Out of scope for v1:** vocals, cloud processing, paid APIs.
+
+### Outputs (v1)
+
+- **Key + scale label** with confidence (and alternatives when useful)
+- **Chord progression** as readable labels
+- **MIDI file** (`.mid`) with voiced chords ready to audition in FL Studio
+
+Optional polish once the core works: always-on-top sidecar UI, drag-and-drop MIDI into FL. Those are on the roadmap after the analysis path is solid.
+
+---
+
+## How it should reason (pipeline)
+
+v1 is **melody-led**, not “blind full-mix transcription.”
 
 ```text
-audio → melody notes → key/scale → chords → MIDI export
+audio file
+    → load / normalize
+    → extract melody note events (pitch + timing)
+    → detect key + score candidate scales
+    → segment by bar / half-bar
+    → choose diatonic chords that cover melody tones
+    → smooth basic voice leading
+    → export labels + MIDI
 ```
+
+### Key & scale
+
+- Detect tonic and major/minor first.
+- Score against a small, explicit scale set, for example:
+  - major
+  - natural minor
+  - Dorian
+  - Mixolydian
+  - harmonic minor
+  - common pentatonics
+- Prefer honest output over fake certainty:
+  - best match + confidence
+  - short list of alternatives when scores are close
+
+### Chords from melody
+
+- Window the melody (bar / half-bar; tempo detected or user-set).
+- Prefer **diatonic triads and simple 7ths** whose chord tones explain the melody notes in that window.
+- Apply light smoothing so roots/voicings don’t leap wildly without musical reason.
+- Keep the rules explainable — this should look like music-theory post-processing, not a black box.
+
+---
+
+## What v1 is deliberately not
+
+To keep the project shippable and the GitHub history readable:
+
+- Not a full DAW or VST host
+- Not a vocal pitch / lyric tool
+- Not a cloud AI credit product
+- Not a promise of perfect chords on messy full mixes
+- Not fancy voicing packs (Drop-2, open voicings, etc.) until basic detection works
+- Not drum stem separation on day one (may come later if drum-free input isn’t enough)
+
+---
+
+## Intended FL Studio experience (target)
+
+Once the desktop shell exists:
+
+1. Float the app beside FL Studio (always-on-top utility).
+2. Drag a bounce or sample onto the window.
+3. Read key/scale + chord cards.
+4. Export or drag MIDI onto a synth / into the Piano Roll.
+
+Until that UI exists, the milestone that matters is: **correct-enough analysis + MIDI export** on known fixture loops.
+
+---
+
+## Development approach
+
+This repo is built in **small steps** with frequent commits — one focused change at a time — so the history shows intentional progress instead of a single giant dump.
+
+Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
+
+### Current bootstrap status
+
+- [x] Project rules and scope
+- [x] GitHub remote
+- [x] README / roadmap
+- [ ] App skeleton
+- [ ] Audio load → melody notes
+- [ ] Key / scale detection
+- [ ] Chord generation + MIDI export
+- [ ] Desktop sidecar UI
+
+---
 
 ## Run
 
-Coming soon (project skeleton not set up yet).
+Not runnable yet — project skeleton comes next.
 
-## Development
+When it exists, this section will cover install, model/cache notes (if any), and how to analyze a sample loop.
 
-Work happens in **small commits** — one focused step at a time. Roadmap: [`docs/roadmap.md`](docs/roadmap.md).
+---
+
+## License
+
+TBD.
