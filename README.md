@@ -136,15 +136,37 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 
 Requires Python 3.11+.
 
+**Important (Windows):** `fl-chord-key` only works after the project virtualenv is activated (or you call it through `.venv`). A plain PowerShell window will say the command is not recognized.
+
+### One-time setup
+
 ```powershell
+cd "C:\Users\tayjs\OneDrive - College of Charleston\Desktop\FlWeekendProject"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
+```
+
+If activation is blocked, run once:  
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+### Every new terminal
+
+```powershell
+cd "C:\Users\tayjs\OneDrive - College of Charleston\Desktop\FlWeekendProject"
+.\.venv\Scripts\Activate.ps1
 fl-chord-key
 fl-chord-key --version
 fl-chord-key .\fixtures\sine_a4.wav
 fl-chord-key .\fixtures\sine_a4.mp3
 pytest
+```
+
+### Without activating the venv
+
+```powershell
+.\.venv\Scripts\fl-chord-key.exe .\fixtures\sine_a4.mp3
+.\.venv\Scripts\python.exe -m fl_chord_key .\fixtures\sine_a4.mp3
 ```
 
 `.wav` / `.flac` / `.ogg` load via `soundfile`. `.mp3` loads via a **bundled ffmpeg** (`imageio-ffmpeg`) — no separate ffmpeg install needed.
