@@ -5,7 +5,8 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 ## Bootstrap
 
 - [x] Cursor rules (incremental workflow + product scope)
-- [ ] Git repo initialized; first commit on GitHub
+- [x] Git repo initialized; local first commit
+- [ ] Push repo to GitHub
 - [ ] README with one-liner, v1 scope, and how to run (stub OK)
 
 ## Pipeline foundation
