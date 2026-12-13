@@ -1,8 +1,9 @@
 """Command-line entry point for the app.
 
 Running `python -m fl_chord_key` or the `fl-chord-key` script lands here.
-Today it loads audio, extracts melody notes (pYIN), and guesses key
-(tonic + major/minor). Later steps add richer scales → chords → MIDI.
+Today it loads audio, extracts melody notes (pYIN), guesses key
+(major/minor), and matches a specific scale with alternatives.
+Later steps add chords → MIDI.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from fl_chord_key import __version__
 from fl_chord_key.audio import AudioLoadError, load_audio
 from fl_chord_key.key import detect_key
 from fl_chord_key.pitch import extract_melody_notes
+from fl_chord_key.scale import match_scale
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -54,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
         print("Usage: fl-chord-key path\\to\\loop.wav")
-        print("Loaded audio → melody notes → key → (next) scales → chords → MIDI")
+        print("Loaded audio → melody notes → key/scale → (next) chords → MIDI")
         return 0
 
     # Pipeline stage 1: turn the file into a normalized mono buffer.
@@ -93,7 +95,22 @@ def main(argv: list[str] | None = None) -> int:
             f"(confidence={key.confidence:.2f}, corr={key.score:.3f})"
         )
 
-    print("Next step on the roadmap: specific scale matching.")
+    # Pipeline stage 3b: named scale (Dorian, pentatonic, …) + close alternatives.
+    scale = match_scale(notes)
+    if scale is None:
+        print("Scale        : (undetermined)")
+    else:
+        print(
+            f"Scale        : {scale.label}  "
+            f"(confidence={scale.confidence:.2f}, corr={scale.score:.3f})"
+        )
+        if scale.alternatives:
+            alt_txt = ", ".join(
+                f"{a.label} ({a.score:.3f})" for a in scale.alternatives
+            )
+            print(f"Alternatives : {alt_txt}")
+
+    print("Next step on the roadmap: chord generation from melody.")
     return 0
 
 

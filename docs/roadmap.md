@@ -19,8 +19,8 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 ## Key & scale
 
 - [x] Key detection (tonic + major/minor) with confidence
-- [ ] Scale match against a small list (major, nat. minor, Dorian, Mixolydian, harmonic minor, pentatonics)
-- [ ] Show best match + alternatives (no fake certainty)
+- [x] Scale match against a small list (major, nat. minor, Dorian, Mixolydian, harmonic minor, pentatonics)
+- [x] Show best match + alternatives (no fake certainty)
 
 ## Chords from melody
 
