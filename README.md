@@ -127,7 +127,8 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] App skeleton
 - [x] Audio load (normalized mono buffer)
 - [x] Melody pitch extraction (timed note events via librosa pYIN)
-- [ ] Key / scale detection
+- [x] Key detection (tonic + major/minor with confidence)
+- [ ] Specific scale matching + alternatives
 - [ ] Chord generation + MIDI export
 - [ ] Desktop sidecar UI
 

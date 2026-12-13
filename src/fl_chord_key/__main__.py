@@ -1,8 +1,8 @@
 """Command-line entry point for the app.
 
 Running `python -m fl_chord_key` or the `fl-chord-key` script lands here.
-Today it loads audio, extracts melody notes (pYIN), and prints a summary.
-Later steps add key/scale → chords → MIDI on top of those notes.
+Today it loads audio, extracts melody notes (pYIN), and guesses key
+(tonic + major/minor). Later steps add richer scales → chords → MIDI.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import sys
 
 from fl_chord_key import __version__
 from fl_chord_key.audio import AudioLoadError, load_audio
+from fl_chord_key.key import detect_key
 from fl_chord_key.pitch import extract_melody_notes
 
 
@@ -53,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
         print("Usage: fl-chord-key path\\to\\loop.wav")
-        print("Loaded audio → melody notes → (next) key/scale → chords → MIDI")
+        print("Loaded audio → melody notes → key → (next) scales → chords → MIDI")
         return 0
 
     # Pipeline stage 1: turn the file into a normalized mono buffer.
@@ -82,7 +83,17 @@ def main(argv: list[str] | None = None) -> int:
                 f"conf={note.confidence:.2f}"
             )
 
-    print("Next step on the roadmap: key / scale detection.")
+    # Pipeline stage 3: tonic + major/minor from the note list.
+    key = detect_key(notes)
+    if key is None:
+        print("Key          : (undetermined)")
+    else:
+        print(
+            f"Key          : {key.label}  "
+            f"(confidence={key.confidence:.2f}, corr={key.score:.3f})"
+        )
+
+    print("Next step on the roadmap: specific scale matching.")
     return 0
 
 
