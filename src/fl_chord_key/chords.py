@@ -30,6 +30,8 @@ class ChordEvent:
         start_s: Window start (from the segment).
         end_s: Window end.
         segment_index: Which segment this chord belongs to.
+        voiced_midi: Concrete MIDI note numbers after voice-leading
+            (empty until ``smooth_voice_leading`` runs).
     """
 
     label: str
@@ -37,6 +39,7 @@ class ChordEvent:
     start_s: float
     end_s: float
     segment_index: int
+    voiced_midi: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -198,3 +201,90 @@ def _best_chord_for_notes(
 
     # If nothing was covered at all, still return the least-bad candidate.
     return best
+
+
+def smooth_voice_leading(
+    progression: list[ChordEvent],
+    *,
+    center_midi: int = 48,
+) -> list[ChordEvent]:
+    """Place each chord in MIDI space with small motion between chords.
+
+    First chord: closed position with the root near ``center_midi`` (default C3).
+    Later chords: pick an octave for each pitch class that stays close to the
+    previous chord's notes (common tones can stay put).
+
+    This is intentionally simple — not Drop-2 or jazz voicing packs.
+    """
+    if not progression:
+        return []
+
+    voiced: list[ChordEvent] = []
+    previous: tuple[int, ...] | None = None
+
+    for chord in progression:
+        if previous is None:
+            midis = _voice_closed(chord.pitch_classes, center_midi=center_midi)
+        else:
+            midis = _voice_near_previous(chord.pitch_classes, previous)
+        previous = midis
+        voiced.append(
+            ChordEvent(
+                label=chord.label,
+                pitch_classes=chord.pitch_classes,
+                start_s=chord.start_s,
+                end_s=chord.end_s,
+                segment_index=chord.segment_index,
+                voiced_midi=midis,
+            )
+        )
+    return voiced
+
+
+def _voice_closed(pitch_classes: tuple[int, ...], *, center_midi: int) -> tuple[int, ...]:
+    """Build a closed-position chord near ``center_midi``.
+
+    Sort pitch classes upward from the root-ish lowest tone placed near center.
+    """
+    if not pitch_classes:
+        return ()
+    pcs = sorted(pitch_classes)
+    # Put the first PC in the octave nearest center, then stack the rest above.
+    root_pc = pcs[0]
+    root_midi = _nearest_midi(root_pc, target=center_midi)
+    midis = [root_midi]
+    for pc in pcs[1:]:
+        # Keep going up from the previous tone (closed voicing).
+        candidate = _nearest_midi(pc, target=midis[-1])
+        if candidate < midis[-1]:
+            candidate += 12
+        midis.append(candidate)
+    return tuple(midis)
+
+
+def _voice_near_previous(
+    pitch_classes: tuple[int, ...], previous: tuple[int, ...]
+) -> tuple[int, ...]:
+    """Voice a chord so each tone sits near the previous chord's register."""
+    if not pitch_classes:
+        return ()
+    # Anchor around the average of the previous voicing.
+    anchor = int(round(sum(previous) / len(previous)))
+    midis: list[int] = []
+    for pc in sorted(pitch_classes):
+        # Prefer sticking on a common tone that already appears in previous.
+        common = [m for m in previous if m % 12 == pc]
+        if common:
+            midis.append(min(common, key=lambda m: abs(m - anchor)))
+        else:
+            midis.append(_nearest_midi(pc, target=anchor))
+    return tuple(sorted(midis))
+
+
+def _nearest_midi(pitch_class: int, *, target: int) -> int:
+    """MIDI note with this pitch class closest to ``target``."""
+    # Try a few octaves around the target and pick the nearest.
+    base = target - (target % 12) + (pitch_class % 12)
+    choices = (base - 12, base, base + 12)
+    return min(choices, key=lambda m: (abs(m - target), m))
+

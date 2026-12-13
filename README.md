@@ -131,7 +131,8 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Specific scale matching + alternatives
 - [x] Melody segmentation (bar / half-bar, `--bpm` / `--grid`)
 - [x] Diatonic chord generation from melody segments
-- [ ] Voice-leading polish + MIDI export
+- [x] Basic voice-leading (closed voicings, small motion)
+- [ ] MIDI export
 - [ ] Desktop sidecar UI
 
 ---

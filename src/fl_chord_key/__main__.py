@@ -12,7 +12,7 @@ import sys
 
 from fl_chord_key import __version__
 from fl_chord_key.audio import AudioLoadError, load_audio
-from fl_chord_key.chords import generate_progression
+from fl_chord_key.chords import generate_progression, smooth_voice_leading
 from fl_chord_key.key import detect_key
 from fl_chord_key.pitch import extract_melody_notes
 from fl_chord_key.scale import match_scale
@@ -140,18 +140,21 @@ def main(argv: list[str] | None = None) -> int:
         progression = generate_progression(
             segments, tonic=scale.tonic, scale=scale.scale
         )
+        progression = smooth_voice_leading(progression)
         if not progression:
             print("Chords       : (none)")
         else:
             labels = " → ".join(c.label for c in progression)
             print(f"Chords       : {labels}")
             for chord in progression:
+                voicing = ",".join(str(m) for m in chord.voiced_midi) or "-"
                 print(
                     f"  [{chord.segment_index}] {chord.label:6}  "
-                    f"{chord.start_s:.3f}–{chord.end_s:.3f}s"
+                    f"{chord.start_s:.3f}–{chord.end_s:.3f}s  "
+                    f"midi=[{voicing}]"
                 )
 
-    print("Next step on the roadmap: voice-leading polish + MIDI export.")
+    print("Next step on the roadmap: MIDI export.")
     return 0
 
 
