@@ -743,6 +743,15 @@
       padding: 6px 8px 8px;
     }
 
+    @keyframes chord-refresh {
+      0% { opacity: 0.45; transform: translateY(4px); }
+      100% { opacity: 1; transform: none; }
+    }
+
+    .chord-strip.is-refreshing {
+      animation: chord-refresh 280ms var(--ease-out);
+    }
+
     .chord-strip > .chord {
       scroll-snap-align: start;
     }
@@ -1261,12 +1270,17 @@
           bpmInput.value = String(Math.round(data.bpm));
         }
         const count = data.chords.length;
+        const gridBit = data.grid === "bar" ? "1 bar" : "½ bar";
         const bpmBit = data.bpmDetected
-          ? " · " + Math.round(data.bpm) + " BPM detected"
-          : " · " + Math.round(data.bpm) + " BPM";
+          ? Math.round(data.bpm) + " BPM detected"
+          : Math.round(data.bpm) + " BPM";
+        // Include grid so switching ½ bar ↔ 1 bar is obvious even when
+        // chord names stay the same (common on sparse melodies).
         fileMeta.textContent =
           "Analyzed · " + count + (count === 1 ? " chord" : " chords") +
-          " · " + data.durationS.toFixed(1) + " s" + bpmBit;
+          " · " + gridBit +
+          " · " + data.durationS.toFixed(1) + " s" +
+          " · " + bpmBit;
         keyName.textContent = data.scale;
         confFill.style.setProperty("--conf", String(data.confidence));
 
@@ -1303,6 +1317,10 @@
           card.append(name, when);
           chordStrip.append(card);
         });
+        // Brief pulse so a re-run is noticeable when labels do not change.
+        chordStrip.classList.remove("is-refreshing");
+        void chordStrip.offsetWidth;
+        chordStrip.classList.add("is-refreshing");
       }
 
       function startProcessing(name) {
