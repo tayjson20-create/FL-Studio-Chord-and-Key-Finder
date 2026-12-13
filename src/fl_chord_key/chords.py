@@ -19,6 +19,15 @@ from fl_chord_key.segment import MelodySegment
 # Map pitch-class name → 0..11 for tonic lookup.
 _PC_INDEX = {name: i for i, name in enumerate(_PC_NAMES)}
 
+# Stacking thirds only works on 7-note scales. In a 5-note pentatonic,
+# "skip one" jumps a 4th (A–D–G), which is not a triad. So pentatonics
+# borrow chords from the 7-note scale they sit inside: every pentatonic
+# note is in that parent, so the chords still fit the melody.
+_CHORD_SOURCE_SCALE = {
+    "major_pentatonic": "major",
+    "minor_pentatonic": "natural_minor",
+}
+
 
 @dataclass(frozen=True)
 class ChordEvent:
@@ -92,6 +101,7 @@ def _diatonic_candidates(*, tonic: str, scale: str) -> list[_ChordCandidate]:
         raise ValueError(f"Unknown tonic: {tonic}")
     if scale not in _SCALE_INTERVALS:
         raise ValueError(f"Unknown scale: {scale}")
+    scale = _CHORD_SOURCE_SCALE.get(scale, scale)
 
     tonic_pc = _PC_INDEX[tonic]
     # Absolute pitch classes of the scale, in ascending degree order.

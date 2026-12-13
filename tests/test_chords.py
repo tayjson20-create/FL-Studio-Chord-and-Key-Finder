@@ -60,3 +60,19 @@ def test_two_segments_make_two_chords():
     ]
     progression = generate_progression(segments, tonic="C", scale="major")
     assert [c.label for c in progression] == ["C", "G"]
+
+
+def test_pentatonic_chords_are_real_triads():
+    """A lone A in A minor pentatonic must not become a stacked-4ths "A".
+
+    Skipping every other note of a 5-note scale gives A–D–G, which is not
+    a triad. Chords should come from the parent scale (A natural minor),
+    so the label and the actual notes agree.
+    """
+    segments = [_seg(0, 0.0, 1.0, [69])]  # A4
+    progression = generate_progression(
+        segments, tonic="A", scale="minor_pentatonic"
+    )
+
+    assert progression[0].label == "Am"
+    assert set(progression[0].pitch_classes) == {9, 0, 4}  # A C E
