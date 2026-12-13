@@ -30,8 +30,8 @@ from fl_chord_key.analysis import (
 # Repo layout: src/fl_chord_key/desktop.py → repo root is two levels above the package.
 UI_FILE = Path(__file__).resolve().parents[2] / "ui" / "trackturn-sidecar-mockup.html"
 
-# Panel is 460×640; the extra room shows a margin of the space background.
-WINDOW_SIZE = (540, 780)
+# Panel is 460×700; the extra room shows a margin of the space background.
+WINDOW_SIZE = (540, 860)
 
 # Filter for the "choose a file" dialog (pywebview's "Description (*.ext;…)" format).
 AUDIO_FILE_TYPES = ("Audio loops (*.wav;*.mp3;*.flac;*.ogg)",)

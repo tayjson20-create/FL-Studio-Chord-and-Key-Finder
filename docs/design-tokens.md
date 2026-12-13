@@ -35,7 +35,7 @@ Avoid generic Inter/Roboto and the “cream + terracotta serif” cliché.
 
 ## Sidecar layout (target)
 
-Fixed-size always-on-top window (460×640) so switching states never changes its height.
+Fixed-size always-on-top window (460×700) so switching states never changes its height.
 Below the header, two views share one stage and cross-fade:
 
 1. **Header** — TrackTurn wordmark, pin (keep on top) and close buttons
