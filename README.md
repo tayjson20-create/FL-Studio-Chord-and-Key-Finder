@@ -134,7 +134,7 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Basic voice-leading (closed voicings, small motion)
 - [x] MIDI export (`--midi`)
 - [x] Desktop sidecar window (always-on-top, `trackturn`)
-- [ ] Real drop → analysis in the window
+- [x] Real drop → analysis in the window (+ MIDI export)
 
 ---
 
@@ -193,7 +193,9 @@ trackturn
 # or: python -m fl_chord_key.desktop
 ```
 
-The pin button toggles always-on-top; the × closes the app. Analysis in the window is still demo data until the drop → pipeline step lands.
+Drop a `.wav` / `.mp3` on the window (or click it to pick a file) to run the real analysis. Changing BPM or grid re-runs it, and **Export MIDI** writes `<name>_chords.mid` next to the sample. The pin button toggles always-on-top; the × closes the app.
+
+Opening `ui/trackturn-sidecar-mockup.html` in a plain browser still works as a design preview with demo data.
 
 ---
 

@@ -55,3 +55,38 @@ def test_close_destroys_window() -> None:
 
     api.close()
     assert _wait_for(lambda: window.destroyed)
+
+
+def test_analyze_bad_file_returns_error_dict(tmp_path) -> None:
+    """Failures come back as {ok: False, error} so the UI never hangs."""
+    bad = tmp_path / "notes.txt"
+    bad.write_text("not audio")
+    data = SidecarApi().analyze(str(bad))
+    assert data["ok"] is False
+    assert data["error"]
+
+
+def test_export_before_analyze_is_refused() -> None:
+    """Export MIDI needs an analysis first."""
+    data = SidecarApi().export_midi()
+    assert data == {"ok": False, "error": "Analyze a loop first"}
+
+
+def test_drop_passes_full_path_to_page() -> None:
+    """A drop event forwards the real path to the page as a safe JS string."""
+
+    class _JsWindow(_FakeWindow):
+        def __init__(self) -> None:
+            super().__init__()
+            self.scripts: list[str] = []
+
+        def evaluate_js(self, code: str) -> None:
+            self.scripts.append(code)
+
+    window = _JsWindow()
+    api = SidecarApi()
+    api.attach(window)
+    api._on_drop(
+        {"dataTransfer": {"files": [{"pywebviewFullPath": r"C:\loops\my loop.wav"}]}}
+    )
+    assert window.scripts == ['window.trackturn.analyzePath("C:\\\\loops\\\\my loop.wav")']

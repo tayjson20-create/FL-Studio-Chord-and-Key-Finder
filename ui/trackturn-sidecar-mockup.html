@@ -671,10 +671,23 @@
       font-size: 0.7rem;
     }
 
+    /* Four chords visible at a time; longer progressions scroll sideways */
     .chord-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 30px) / 4);
       gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: thin;
+      scrollbar-color: var(--tt-orange-soft) transparent;
+      /* Room for card shadows, which overflow-x would otherwise clip */
+      margin: -6px -8px;
+      padding: 6px 8px 8px;
+    }
+
+    .chord-strip > .chord {
+      scroll-snap-align: start;
     }
 
     .chord {
@@ -974,7 +987,7 @@
           </span>
           <div class="file-bar__text">
             <div class="file-bar__name" id="fileName">loop_dorian.wav</div>
-            <div class="file-bar__meta">Analyzed · 4 chords</div>
+            <div class="file-bar__meta" id="fileMeta">Analyzed · 4 chords</div>
           </div>
           <button type="button" class="btn-small" id="replaceBtn">Replace</button>
         </div>
@@ -983,11 +996,11 @@
           <div class="section-label">Key &amp; scale</div>
           <div class="key-card">
             <div class="key-row">
-              <div class="key-name">D Dorian</div>
+              <div class="key-name" id="keyName">D Dorian</div>
               <div class="conf">confidence <strong id="confValue">0.00</strong></div>
             </div>
-            <div class="conf-bar" aria-hidden="true"><i style="--conf: 0.78"></i></div>
-            <div class="alts">
+            <div class="conf-bar" aria-hidden="true"><i id="confFill" style="--conf: 0.78"></i></div>
+            <div class="alts" id="alts">
               Also close
               <span class="alt">D minor <span>0.71</span></span>
               <span class="alt">C major <span>0.64</span></span>
@@ -997,7 +1010,7 @@
 
         <div style="--i: 2">
           <div class="section-label">Chords</div>
-          <div class="chord-strip" role="list">
+          <div class="chord-strip" id="chordStrip" role="list">
             <div class="chord is-active" role="listitem" style="--c: 0"><div class="chord__name">Dm7</div><div class="chord__when">0.0–1.0s</div></div>
             <div class="chord" role="listitem" style="--c: 1"><div class="chord__name">G7</div><div class="chord__when">1.0–2.0s</div></div>
             <div class="chord" role="listitem" style="--c: 2"><div class="chord__name">Cmaj7</div><div class="chord__when">2.0–3.0s</div></div>
@@ -1045,8 +1058,11 @@
 
   <script>
     /**
-     * Mock UI flow for the TrackTurn prototype (no real analysis yet):
-     * idle → processing (stepped progress) → ready (staggered results).
+     * TrackTurn UI flow: idle → processing → ready.
+     *
+     * In the desktop app (pywebview), files are analyzed for real through
+     * window.pywebview.api (see src/fl_chord_key/desktop.py). In a plain
+     * browser there is no Python, so a click runs the old demo with fake data.
      * Every visual change is a CSS transition driven by data-state, so
      * clicking Replace mid-animation reverses smoothly instead of snapping.
      */
@@ -1057,15 +1073,53 @@
       const dropHint = document.getElementById("dropHint");
       const progressFill = document.getElementById("progressFill");
       const fileName = document.getElementById("fileName");
+      const fileMeta = document.getElementById("fileMeta");
+      const keyName = document.getElementById("keyName");
       const confValue = document.getElementById("confValue");
+      const confFill = document.getElementById("confFill");
+      const alts = document.getElementById("alts");
+      const chordStrip = document.getElementById("chordStrip");
       const announcer = document.getElementById("announcer");
       const exportBtn = document.getElementById("exportBtn");
       const exportLabel = document.getElementById("exportLabel");
+      const bpmInput = document.getElementById("bpmInput");
+      const gridTrack = document.getElementById("gridTrack");
 
-      const CONFIDENCE = 0.78;
-      const AUDIO_EXT = /\.(wav|mp3)$/i;
+      const IDLE_TITLE = "Drop a melodic loop";
+      const AUDIO_EXT = /\.(wav|mp3|flac|ogg)$/i;
+      // Keep the processing state up long enough to read, even on fast files.
+      const MIN_PROCESSING_MS = 900;
+
+      // Demo data for the browser preview (no Python available).
+      const DEMO_RESULT = {
+        ok: true,
+        fileName: "loop_dorian.wav",
+        durationS: 4,
+        noteCount: 16,
+        scale: "D Dorian",
+        confidence: 0.78,
+        alternatives: [
+          { label: "D Natural Minor", score: 0.71 },
+          { label: "C Major", score: 0.64 },
+        ],
+        chords: [
+          { label: "Dm7", start: 0, end: 1 },
+          { label: "G7", start: 1, end: 2 },
+          { label: "Cmaj7", start: 2, end: 3 },
+          { label: "Am7", start: 3, end: 4 },
+        ],
+      };
+
       let timers = [];
       let countFrame = 0;
+      let currentPath = null;
+      // Bumped on every new run so late answers from an older run are ignored.
+      let runId = 0;
+
+      // pywebview injects window.pywebview.api once its bridge is ready.
+      function desktopApi() {
+        return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+      }
 
       function later(fn, ms) {
         timers.push(window.setTimeout(fn, ms));
@@ -1075,6 +1129,10 @@
         timers.forEach(window.clearTimeout);
         timers = [];
         cancelAnimationFrame(countFrame);
+      }
+
+      function wait(ms) {
+        return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
       }
 
       // Fade text out, swap it, fade back in, so labels never pop.
@@ -1093,6 +1151,7 @@
 
       // Count the confidence number up in step with the bar fill.
       function countUp(target, duration) {
+        cancelAnimationFrame(countFrame);
         const start = performance.now();
         function frame(now) {
           const t = Math.min(1, (now - start) / duration);
@@ -1103,42 +1162,159 @@
         countFrame = requestAnimationFrame(frame);
       }
 
-      function analyze(name) {
-        if (sidecar.dataset.state === "processing") return;
+      function currentBpm() {
+        return Math.min(240, Math.max(40, parseInt(bpmInput.value, 10) || 120));
+      }
+
+      function currentGrid() {
+        return gridTrack.dataset.grid;
+      }
+
+      function baseName(path) {
+        return path.split(/[\\/]/).pop();
+      }
+
+      // Write one analysis result into the results view (no state change).
+      function render(data) {
+        fileName.textContent = data.fileName;
+        const count = data.chords.length;
+        fileMeta.textContent =
+          "Analyzed · " + count + (count === 1 ? " chord" : " chords") +
+          " · " + data.durationS.toFixed(1) + " s";
+        keyName.textContent = data.scale;
+        confFill.style.setProperty("--conf", String(data.confidence));
+
+        alts.textContent = "";
+        if (data.alternatives.length) {
+          alts.append("Also close");
+          data.alternatives.slice(0, 3).forEach(function (alt) {
+            const chip = document.createElement("span");
+            chip.className = "alt";
+            chip.append(alt.label + " ");
+            const score = document.createElement("span");
+            score.textContent = alt.score.toFixed(2);
+            chip.append(score);
+            alts.append(chip);
+          });
+        } else {
+          alts.append("No close alternatives");
+        }
+
+        chordStrip.textContent = "";
+        chordStrip.scrollLeft = 0;
+        data.chords.forEach(function (chord, i) {
+          const card = document.createElement("div");
+          card.className = "chord" + (i === 0 ? " is-active" : "");
+          card.setAttribute("role", "listitem");
+          // Only the first four stagger in; the rest are off-screen anyway.
+          card.style.setProperty("--c", String(Math.min(i, 4)));
+          const name = document.createElement("div");
+          name.className = "chord__name";
+          name.textContent = chord.label;
+          const when = document.createElement("div");
+          when.className = "chord__when";
+          when.textContent = chord.start.toFixed(1) + "–" + chord.end.toFixed(1) + "s";
+          card.append(name, when);
+          chordStrip.append(card);
+        });
+      }
+
+      function startProcessing(name) {
         clearTimers();
-        fileName.textContent = name;
         confValue.textContent = "0.00";
         setProgress(0);
         sidecar.dataset.state = "processing";
         swapText(dropTitle, "Analyzing " + name);
         swapText(dropHint, "Extracting melody notes…");
-
+        // Stepped progress; holds at 85% until the real answer arrives.
         later(function () { setProgress(0.2); }, 60);
         later(function () { setProgress(0.55); swapText(dropHint, "Matching key and scale…"); }, 550);
         later(function () { setProgress(0.85); swapText(dropHint, "Building chords…"); }, 1050);
-        later(function () { setProgress(1); }, 1450);
-        later(function () {
-          sidecar.dataset.state = "ready";
-          announcer.textContent = "Analysis complete: D Dorian, 4 chords.";
-          later(function () { countUp(CONFIDENCE, 900); }, 320);
-        }, 1700);
       }
 
-      function reset() {
+      function showResult(data) {
+        clearTimers();
+        render(data);
+        setProgress(1);
+        later(function () {
+          sidecar.dataset.state = "ready";
+          announcer.textContent =
+            "Analysis complete: " + data.scale + ", " + data.chords.length + " chords.";
+          later(function () { countUp(data.confidence, 900); }, 320);
+        }, 250);
+      }
+
+      function showError(message) {
         clearTimers();
         sidecar.dataset.state = "idle";
         setProgress(0);
-        swapText(dropTitle, "Drop a melodic loop");
-        swapText(dropHint, "or click to try the demo sample");
+        swapText(dropTitle, IDLE_TITLE);
+        swapText(dropHint, message);
+        announcer.textContent = message;
+      }
+
+      // Desktop path: run the Python pipeline on a real file.
+      async function analyzePath(path) {
+        const api = desktopApi();
+        if (!api || sidecar.dataset.state === "processing") return;
+        const myRun = ++runId;
+        currentPath = path;
+        startProcessing(baseName(path));
+        try {
+          const [data] = await Promise.all([
+            api.analyze(path, currentBpm(), currentGrid()),
+            wait(MIN_PROCESSING_MS),
+          ]);
+          if (myRun !== runId) return;
+          if (data.ok) showResult(data);
+          else showError(data.error);
+        } catch (err) {
+          if (myRun === runId) showError("Something went wrong while analyzing");
+        }
+      }
+
+      // Browser preview path: replay the demo with fake data.
+      function runDemo(name) {
+        if (sidecar.dataset.state === "processing") return;
+        runId++;
+        startProcessing(name);
+        later(function () {
+          showResult(Object.assign({}, DEMO_RESULT, { fileName: name }));
+        }, 1450);
+      }
+
+      function reset() {
+        runId++;
+        clearTimers();
+        currentPath = null;
+        sidecar.dataset.state = "idle";
+        setProgress(0);
+        swapText(dropTitle, IDLE_TITLE);
+        swapText(dropHint, desktopApi() ? "or click to choose a file" : "or click to try the demo sample");
         exportBtn.classList.remove("is-done");
         exportLabel.textContent = "Export MIDI";
       }
 
-      drop.addEventListener("click", function () {
-        analyze("loop_dorian.wav");
+      // Python calls this when a file is dropped (it alone knows the full path).
+      window.trackturn = { analyzePath: analyzePath };
+
+      window.addEventListener("pywebviewready", function () {
+        if (sidecar.dataset.state === "idle") swapText(dropHint, "or click to choose a file");
       });
 
-      // Drag and drop: highlight while hovering, analyze the dropped file's name.
+      drop.addEventListener("click", async function () {
+        const api = desktopApi();
+        if (!api) {
+          runDemo("loop_dorian.wav");
+          return;
+        }
+        if (sidecar.dataset.state === "processing") return;
+        const path = await api.choose_file();
+        if (path) analyzePath(path);
+      });
+
+      // Drag and drop: highlight while hovering. In the desktop app Python
+      // receives the drop (with the full path) and calls analyzePath.
       drop.addEventListener("dragenter", function (event) {
         event.preventDefault();
         drop.classList.add("is-dragover");
@@ -1158,19 +1334,13 @@
           swapText(dropHint, "Use a .wav or .mp3 file");
           return;
         }
-        analyze(file.name);
+        if (!desktopApi()) runDemo(file.name);
       });
-      // Stop the browser from opening files dropped outside the panel.
+      // Stop the webview from opening files dropped outside the panel.
       window.addEventListener("dragover", function (event) { event.preventDefault(); });
       window.addEventListener("drop", function (event) { event.preventDefault(); });
 
       document.getElementById("replaceBtn").addEventListener("click", reset);
-
-      // In the desktop app, pywebview injects window.pywebview.api (Python bridge).
-      // In a plain browser it is missing, so the buttons only change their look.
-      function desktopApi() {
-        return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
-      }
 
       const pinBtn = document.getElementById("pinBtn");
       pinBtn.addEventListener("click", function () {
@@ -1185,34 +1355,69 @@
         if (api) api.close();
       });
 
+      // Changing BPM or grid after analysis re-runs it so chords match the new windows.
+      let rerunTimer = 0;
+      function scheduleRerun() {
+        const api = desktopApi();
+        if (!api || !currentPath || sidecar.dataset.state !== "ready") return;
+        window.clearTimeout(rerunTimer);
+        rerunTimer = window.setTimeout(async function () {
+          const myRun = ++runId;
+          const data = await api.analyze(currentPath, currentBpm(), currentGrid());
+          if (myRun !== runId || !data.ok) return;
+          render(data);
+          confValue.textContent = data.confidence.toFixed(2);
+        }, 350);
+      }
+
       // BPM stepper: clamp to a sensible tempo range.
-      const bpmInput = document.getElementById("bpmInput");
       document.querySelectorAll(".stepper-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          const next = (parseInt(bpmInput.value, 10) || 120) + Number(btn.dataset.step);
-          bpmInput.value = String(Math.min(240, Math.max(40, next)));
+          bpmInput.value = String(Math.min(240, Math.max(40, currentBpm() + Number(btn.dataset.step))));
+          scheduleRerun();
         });
+      });
+      bpmInput.addEventListener("change", function () {
+        bpmInput.value = String(currentBpm());
+        scheduleRerun();
       });
 
       // Grid toggle: move the indicator and keep aria-pressed in sync.
-      const gridTrack = document.getElementById("gridTrack");
       gridTrack.querySelectorAll(".segment").forEach(function (btn) {
         btn.addEventListener("click", function () {
+          if (gridTrack.dataset.grid === btn.dataset.grid) return;
           gridTrack.dataset.grid = btn.dataset.grid;
           gridTrack.querySelectorAll(".segment").forEach(function (other) {
             other.setAttribute("aria-pressed", String(other === btn));
           });
+          scheduleRerun();
         });
       });
 
-      exportBtn.addEventListener("click", function () {
-        if (exportBtn.classList.contains("is-done")) return;
+      function flashExport(label) {
         exportBtn.classList.add("is-done");
-        swapText(exportLabel, "Exported");
+        swapText(exportLabel, label);
         window.setTimeout(function () {
           exportBtn.classList.remove("is-done");
           swapText(exportLabel, "Export MIDI");
         }, 1800);
+      }
+
+      exportBtn.addEventListener("click", async function () {
+        if (exportBtn.classList.contains("is-done")) return;
+        const api = desktopApi();
+        if (!api) {
+          flashExport("Exported");
+          return;
+        }
+        const res = await api.export_midi();
+        if (res.ok) {
+          flashExport("Saved " + baseName(res.path));
+          announcer.textContent = "MIDI saved to " + res.path;
+        } else {
+          swapText(exportLabel, res.error);
+          window.setTimeout(function () { swapText(exportLabel, "Export MIDI"); }, 1800);
+        }
       });
     })();
   </script>
