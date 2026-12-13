@@ -1,0 +1,15 @@
+---
+description: Use Context7 for current library docs (librosa, mido, pywebview, etc.)
+alwaysApply: true
+---
+
+# Context7 docs lookup
+
+When working on this repo and you need **library APIs, setup, or code examples** for external packages (especially `librosa`, `mido`, `soundfile`, `pywebview`, PySide/Qt, or similar), use the **Context7 MCP** tools instead of relying only on training memory.
+
+Typical flow:
+
+1. Resolve the library id (`resolve-library-id`).
+2. Query docs for the specific task (`query-docs`).
+
+Prefer Context7 for version-sensitive APIs. Do not invent package APIs when docs are available.
