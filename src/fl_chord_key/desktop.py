@@ -5,6 +5,7 @@ Uses pywebview to show `ui/trackturn-sidecar-mockup.html` in a real OS window
 which is the `SidecarApi` object below:
 
     drop / click a file → analyze() runs the real pipeline → UI shows results
+    Play                 → audio_data_url() feeds the loop to an HTML audio element
     Export MIDI          → export_midi() writes <name>_chords.mid beside the audio
 
 Run with `trackturn` (after `pip install -e .[ui]`) or `python -m fl_chord_key.desktop`.
@@ -12,7 +13,9 @@ Run with `trackturn` (after `pip install -e .[ui]`) or `python -m fl_chord_key.d
 
 from __future__ import annotations
 
+import base64
 import json
+import mimetypes
 import threading
 import time
 from pathlib import Path
@@ -32,6 +35,9 @@ WINDOW_SIZE = (540, 780)
 
 # Filter for the "choose a file" dialog (pywebview's "Description (*.ext;…)" format).
 AUDIO_FILE_TYPES = ("Audio loops (*.wav;*.mp3;*.flac;*.ogg)",)
+
+# Keep in-window playback light: data URLs for huge files freeze the UI.
+_MAX_PLAYBACK_BYTES = 12 * 1024 * 1024
 
 
 class SidecarApi:
@@ -121,6 +127,40 @@ class SidecarApi:
         except (AnalysisError, OSError) as exc:
             return {"ok": False, "error": str(exc) or "Could not write MIDI"}
         return {"ok": True, "path": str(out_path)}
+
+    def audio_data_url(self) -> dict:
+        """Return the last analyzed loop as a browser-playable data URL.
+
+        The page cannot freely open arbitrary ``file://`` paths, so Python
+        reads the bytes and hands back ``data:audio/...;base64,...`` for an
+        HTML ``<audio>`` element. Large files are refused so the UI stays snappy.
+        """
+        with self._lock:
+            result = self._last_result
+        if result is None:
+            return {"ok": False, "error": "Analyze a loop first"}
+        path = result.path
+        try:
+            size = path.stat().st_size
+        except OSError as exc:
+            return {"ok": False, "error": str(exc) or "Could not read audio"}
+        if size > _MAX_PLAYBACK_BYTES:
+            return {"ok": False, "error": "File too large to play in-window"}
+        mime, _ = mimetypes.guess_type(path.name)
+        if not mime or not mime.startswith("audio/"):
+            # mimetypes sometimes misses .wav on Windows; fall back by suffix.
+            mime = {
+                ".wav": "audio/wav",
+                ".mp3": "audio/mpeg",
+                ".flac": "audio/flac",
+                ".ogg": "audio/ogg",
+            }.get(path.suffix.lower(), "audio/wav")
+        try:
+            raw = path.read_bytes()
+        except OSError as exc:
+            return {"ok": False, "error": str(exc) or "Could not read audio"}
+        encoded = base64.b64encode(raw).decode("ascii")
+        return {"ok": True, "dataUrl": f"data:{mime};base64,{encoded}"}
 
     def _on_drop(self, event: dict) -> None:
         """Hand a dropped file's full path to the page, which then calls analyze().

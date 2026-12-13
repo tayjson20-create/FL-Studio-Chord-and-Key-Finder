@@ -24,7 +24,8 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 
 ## Chords from melody
 
-- [x] Segment melody by bar / half-bar (tempo: detect or user-set)
+- [x] Segment melody by bar / half-bar (user-set tempo; auto-detect next)
+- [ ] Auto-detect BPM from the loop (librosa), keep manual override
 - [x] Generate diatonic triads / simple 7ths that cover melody tones
 - [x] Basic voice-leading / root motion smoothing
 - [x] Export labeled chord list + `.mid` file
@@ -34,6 +35,7 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 - [x] Always-on-top sidecar window (`trackturn`, pywebview)
 - [x] Drop audio in → real analysis in the window
 - [x] Chord strip UI (labels + confidence)
+- [x] Play / pause the uploaded loop in the window
 - [ ] Drag / drop or one-click MIDI into FL workflow
 
 ## Explicitly later (not v1)

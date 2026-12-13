@@ -579,6 +579,55 @@
       transform: scale(0.96);
     }
 
+    /* Square play/pause control next to Replace on the file bar. */
+    .btn-play {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--tt-ink-muted);
+      transition-property: background-color, color, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .btn-play:hover:not(:disabled) {
+      background: var(--tt-cream-peach);
+      color: var(--tt-ink);
+    }
+
+    .btn-play:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-play:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .btn-play svg {
+      width: 14px;
+      height: 14px;
+      /* Play/pause glyphs are solid shapes; the global SVG rule is stroke-only. */
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .btn-play .icon-pause {
+      display: none;
+    }
+
+    .btn-play[aria-pressed="true"] .icon-play {
+      display: none;
+    }
+
+    .btn-play[aria-pressed="true"] .icon-pause {
+      display: block;
+    }
+
     .section-label {
       margin: 0 0 10px;
       font-size: 0.7rem;
@@ -989,6 +1038,10 @@
             <div class="file-bar__name" id="fileName">loop_dorian.wav</div>
             <div class="file-bar__meta" id="fileMeta">Analyzed · 4 chords</div>
           </div>
+          <button type="button" class="btn-play" id="playBtn" aria-pressed="false" aria-label="Play loop" disabled>
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
           <button type="button" class="btn-small" id="replaceBtn">Replace</button>
         </div>
 
@@ -1081,6 +1134,7 @@
       const chordStrip = document.getElementById("chordStrip");
       const announcer = document.getElementById("announcer");
       const exportBtn = document.getElementById("exportBtn");
+      const playBtn = document.getElementById("playBtn");
       const exportLabel = document.getElementById("exportLabel");
       const bpmInput = document.getElementById("bpmInput");
       const gridTrack = document.getElementById("gridTrack");
@@ -1115,6 +1169,10 @@
       let currentPath = null;
       // Bumped on every new run so late answers from an older run are ignored.
       let runId = 0;
+      // One HTML audio element for the last analyzed loop (desktop only).
+      const player = new Audio();
+      let playbackUrl = null;
+      let playbackPath = null;
 
       // pywebview injects window.pywebview.api once its bridge is ready.
       function desktopApi() {
@@ -1174,6 +1232,17 @@
         return path.split(/[\\/]/).pop();
       }
 
+      function setPlaying(on) {
+        playBtn.setAttribute("aria-pressed", String(on));
+        playBtn.setAttribute("aria-label", on ? "Pause loop" : "Play loop");
+      }
+
+      function stopPlayback() {
+        player.pause();
+        player.currentTime = 0;
+        setPlaying(false);
+      }
+
       // Write one analysis result into the results view (no state change).
       function render(data) {
         fileName.textContent = data.fileName;
@@ -1221,6 +1290,8 @@
 
       function startProcessing(name) {
         clearTimers();
+        stopPlayback();
+        playBtn.disabled = true;
         confValue.textContent = "0.00";
         setProgress(0);
         sidecar.dataset.state = "processing";
@@ -1234,6 +1305,13 @@
 
       function showResult(data) {
         clearTimers();
+        stopPlayback();
+        // New analysis (or a new file) invalidates any cached audio bytes.
+        if (data.path !== playbackPath) {
+          playbackUrl = null;
+          playbackPath = data.path || null;
+        }
+        playBtn.disabled = !desktopApi();
         render(data);
         setProgress(1);
         later(function () {
@@ -1286,7 +1364,11 @@
       function reset() {
         runId++;
         clearTimers();
+        stopPlayback();
         currentPath = null;
+        playbackUrl = null;
+        playbackPath = null;
+        playBtn.disabled = true;
         sidecar.dataset.state = "idle";
         setProgress(0);
         swapText(dropTitle, IDLE_TITLE);
@@ -1341,6 +1423,40 @@
       window.addEventListener("drop", function (event) { event.preventDefault(); });
 
       document.getElementById("replaceBtn").addEventListener("click", reset);
+
+      player.addEventListener("ended", function () {
+        setPlaying(false);
+        player.currentTime = 0;
+      });
+
+      playBtn.addEventListener("click", async function () {
+        if (playBtn.disabled) return;
+        // Pause if already playing.
+        if (playBtn.getAttribute("aria-pressed") === "true") {
+          player.pause();
+          setPlaying(false);
+          return;
+        }
+        const api = desktopApi();
+        if (!api) return;
+        try {
+          // Cache the data URL so Play → Pause → Play does not re-read the file.
+          if (!playbackUrl) {
+            const res = await api.audio_data_url();
+            if (!res.ok) {
+              announcer.textContent = res.error;
+              return;
+            }
+            playbackUrl = res.dataUrl;
+            player.src = playbackUrl;
+          }
+          await player.play();
+          setPlaying(true);
+        } catch (err) {
+          setPlaying(false);
+          announcer.textContent = "Could not play this file";
+        }
+      });
 
       const pinBtn = document.getElementById("pinBtn");
       pinBtn.addEventListener("click", function () {

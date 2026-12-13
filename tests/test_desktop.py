@@ -72,6 +72,37 @@ def test_export_before_analyze_is_refused() -> None:
     assert data == {"ok": False, "error": "Analyze a loop first"}
 
 
+def test_audio_data_url_before_analyze_is_refused() -> None:
+    """Play needs an analysis first so Python knows which file to read."""
+    data = SidecarApi().audio_data_url()
+    assert data == {"ok": False, "error": "Analyze a loop first"}
+
+
+def test_audio_data_url_returns_playable_payload(tmp_path) -> None:
+    """After analysis, Play gets a data:audio URL built from the real file."""
+    from fl_chord_key.analysis import AnalysisResult
+
+    wav = tmp_path / "loop.wav"
+    # Minimal RIFF header bytes are enough for the bridge; we do not decode here.
+    wav.write_bytes(b"RIFF" + b"\x00" * 12)
+    api = SidecarApi()
+    api._last_result = AnalysisResult(
+        path=wav,
+        bpm=120.0,
+        grid="half_bar",
+        duration_s=0.1,
+        note_count=0,
+        key_label="C major",
+        scale_label="C Major",
+        scale_confidence=0.5,
+        alternatives=[],
+        progression=[],
+    )
+    data = api.audio_data_url()
+    assert data["ok"] is True
+    assert data["dataUrl"].startswith("data:audio/wav;base64,")
+
+
 def test_drop_passes_full_path_to_page() -> None:
     """A drop event forwards the real path to the page as a safe JS string."""
 
