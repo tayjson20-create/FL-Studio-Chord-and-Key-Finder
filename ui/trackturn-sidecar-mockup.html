@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- TrackTurn sidecar UI mockup — open in a browser to review the cream/orange direction. -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrackTurn — sidecar mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --tt-orange-deep: #CC5500;
+      --tt-orange: #FF7C1F;
+      --tt-orange-soft: #FFAC71;
+      --tt-cream-peach: #FFDCC3;
+      --tt-cream: #FFF4EC;
+      --tt-ink: #2A1A0F;
+      --tt-ink-muted: #6B4E3D;
+      --tt-border: #E8C4A8;
+      --font-brand: "Syne", system-ui, sans-serif;
+      --font-ui: "DM Sans", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background: #03050c;
+      font-family: var(--font-ui);
+      color: var(--tt-ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layered space stage: nebulae + depth-parallax starfields */
+    .space {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 90% 55% at 12% 88%, rgba(120, 40, 180, 0.55), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 88% 12%, rgba(30, 90, 220, 0.5), transparent 55%),
+        radial-gradient(ellipse 55% 40% at 70% 75%, rgba(0, 180, 200, 0.28), transparent 50%),
+        radial-gradient(ellipse 45% 35% at 30% 30%, rgba(255, 100, 40, 0.18), transparent 55%),
+        radial-gradient(ellipse 100% 40% at 50% 110%, rgba(80, 20, 120, 0.4), transparent 50%),
+        linear-gradient(160deg, #0b1024 0%, #050814 42%, #0a0618 72%, #04060e 100%);
+    }
+
+    .space__milky {
+      position: absolute;
+      inset: -20%;
+      background:
+        linear-gradient(
+          118deg,
+          transparent 0%,
+          transparent 38%,
+          rgba(180, 200, 255, 0.04) 44%,
+          rgba(255, 230, 210, 0.09) 50%,
+          rgba(160, 140, 255, 0.07) 56%,
+          transparent 62%,
+          transparent 100%
+        );
+      filter: blur(1px);
+      opacity: 0.9;
+    }
+
+    .space__glow {
+      position: absolute;
+      width: 55vmax;
+      height: 55vmax;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.55;
+    }
+
+    .space__glow--a {
+      top: -15%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(255, 124, 31, 0.35), transparent 65%);
+    }
+
+    .space__glow--b {
+      right: -18%;
+      bottom: -20%;
+      background: radial-gradient(circle, rgba(90, 60, 255, 0.45), transparent 65%);
+    }
+
+    .space__glow--c {
+      top: 35%;
+      left: 45%;
+      width: 40vmax;
+      height: 40vmax;
+      background: radial-gradient(circle, rgba(40, 200, 255, 0.22), transparent 70%);
+    }
+
+    .stars {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .stars--far {
+      box-shadow: 663px 308px rgba(220,230,255,0.43),148px 192px rgba(220,230,255,0.40),1863px 1039px rgba(255,255,255,0.21),888px 856px rgba(255,255,255,0.28),1128px 869px rgba(255,255,255,0.49),253px 457px rgba(255,232,204,0.42),126px 812px rgba(255,255,255,0.54),95px 272px rgba(220,230,255,0.35),1107px 241px rgba(255,232,204,0.31),1671px 370px rgba(255,255,255,0.40),1308px 384px rgba(220,230,255,0.23),1458px 128px rgba(255,232,204,0.22),421px 1016px rgba(255,232,204,0.39),1591px 643px rgba(220,230,255,0.40),928px 740px rgba(220,230,255,0.29),368px 499px rgba(255,255,255,0.40),1075px 1013px rgba(220,230,255,0.46),589px 149px rgba(255,255,255,0.38),337px 700px rgba(255,255,255,0.53),863px 80px rgba(255,232,204,0.23),1142px 642px rgba(220,230,255,0.44),1217px 1017px rgba(255,232,204,0.48),140px 191px rgba(220,230,255,0.37),1360px 133px rgba(255,255,255,0.46),634px 912px rgba(220,230,255,0.45),1816px 710px rgba(255,255,255,0.53),727px 344px rgba(255,232,204,0.24),120px 446px rgba(220,230,255,0.25),507px 814px rgba(220,230,255,0.52),1016px 165px rgba(255,255,255,0.36),1125px 569px rgba(255,255,255,0.49),1769px 570px rgba(255,232,204,0.35),734px 779px rgba(255,255,255,0.25),360px 309px rgba(255,255,255,0.43),24px 993px rgba(255,232,204,0.26),577px 8px rgba(255,255,255,0.35),756px 652px rgba(255,255,255,0.44),1055px 110px rgba(220,230,255,0.51),1597px 803px rgba(220,230,255,0.34),212px 986px rgba(255,232,204,0.34),390px 137px rgba(255,255,255,0.35),225px 696px rgba(255,232,204,0.22),0px 309px rgba(255,232,204,0.24),744px 52px rgba(255,255,255,0.51),1257px 770px rgba(255,255,255,0.42),711px 745px rgba(220,230,255,0.24),1738px 999px rgba(220,230,255,0.37),638px 175px rgba(255,255,255,0.24),701px 542px rgba(220,230,255,0.49),330px 1057px rgba(255,255,255,0.27),1081px 740px rgba(255,255,255,0.44),1872px 55px rgba(255,232,204,0.30),1316px 186px rgba(255,232,204,0.50),1061px 751px rgba(255,255,255,0.32),456px 1029px rgba(220,230,255,0.42),1255px 399px rgba(255,255,255,0.49),1515px 464px rgba(255,255,255,0.38),728px 59px rgba(255,255,255,0.48),967px 530px rgba(255,255,255,0.44),705px 915px rgba(255,232,204,0.55),746px 164px rgba(255,255,255,0.24),962px 402px rgba(220,230,255,0.27),1278px 3px rgba(220,230,255,0.52),704px 173px rgba(255,232,204,0.24),795px 408px rgba(220,230,255,0.51),888px 680px rgba(255,255,255,0.48),1478px 810px rgba(220,230,255,0.34),173px 325px rgba(255,255,255,0.55),56px 309px rgba(255,232,204,0.52),1651px 299px rgba(255,232,204,0.49),971px 717px rgba(255,255,255,0.39),268px 43px rgba(255,255,255,0.48),1487px 210px rgba(255,232,204,0.46),285px 888px rgba(255,255,255,0.49),432px 57px rgba(220,230,255,0.27),1026px 492px rgba(255,232,204,0.31),1114px 858px rgba(255,255,255,0.22),1515px 724px rgba(220,230,255,0.43),1669px 1058px rgba(220,230,255,0.49),1798px 1027px rgba(255,255,255,0.39),1072px 1045px rgba(255,255,255,0.51),1590px 375px rgba(255,232,204,0.20),1636px 306px rgba(255,255,255,0.25),1267px 246px rgba(255,232,204,0.22),1397px 1061px rgba(255,232,204,0.39),1606px 217px rgba(255,232,204,0.22),391px 567px rgba(255,255,255,0.47),1039px 926px rgba(255,232,204,0.21),1830px 129px rgba(220,230,255,0.31),1035px 1048px rgba(255,255,255,0.44),926px 1040px rgba(255,232,204,0.48),1039px 507px rgba(255,232,204,0.38),1794px 531px rgba(255,232,204,0.51),414px 916px rgba(255,255,255,0.35),803px 905px rgba(220,230,255,0.23),492px 877px rgba(255,255,255,0.27),620px 250px rgba(255,255,255,0.53),1317px 749px rgba(255,255,255,0.29),281px 957px rgba(255,255,255,0.46),192px 815px rgba(220,230,255,0.26),1367px 458px rgba(255,255,255,0.45),1055px 827px rgba(220,230,255,0.35),730px 652px rgba(255,255,255,0.45),39px 692px rgba(255,232,204,0.36),1440px 37px rgba(220,230,255,0.32),1277px 605px rgba(255,232,204,0.54),231px 468px rgba(255,255,255,0.23),556px 81px rgba(255,255,255,0.29),265px 864px rgba(255,232,204,0.49),529px 831px rgba(255,255,255,0.39);
+      opacity: 0.85;
+      animation: drift 140s linear infinite;
+    }
+
+    .stars--mid {
+      width: 2px;
+      height: 2px;
+      box-shadow: 1054px 1012px rgba(200,216,255,0.59),117px 375px rgba(255,212,168,0.95),550px 34px rgba(255,255,255,0.91),171px 455px rgba(255,255,255,0.67),249px 929px rgba(255,255,255,0.70),1132px 855px rgba(200,216,255,0.83),88px 1079px rgba(255,233,200,0.97),330px 536px rgba(255,255,255,0.63),1909px 638px rgba(200,216,255,0.79),421px 593px rgba(255,212,168,0.78),364px 554px rgba(200,216,255,0.91),512px 75px rgba(255,255,255,0.56),1035px 388px rgba(232,240,255,0.76),1914px 915px rgba(255,255,255,0.85),1331px 885px rgba(255,212,168,0.80),1820px 805px rgba(232,240,255,0.69),440px 470px rgba(200,216,255,0.64),1806px 286px rgba(255,212,168,1.00),111px 265px rgba(255,255,255,0.58),1517px 523px rgba(255,212,168,0.62),173px 780px rgba(232,240,255,0.85),577px 496px rgba(200,216,255,0.57),379px 322px rgba(200,216,255,0.75),539px 745px rgba(200,216,255,0.99),1120px 662px rgba(255,233,200,0.57),1807px 633px rgba(255,233,200,0.71),2px 686px rgba(255,212,168,0.59),571px 1029px rgba(255,233,200,0.66),1589px 10px rgba(255,255,255,0.67),183px 294px rgba(255,212,168,0.81),806px 46px rgba(200,216,255,0.69),476px 173px rgba(232,240,255,0.98),1747px 317px rgba(232,240,255,0.73),667px 1012px rgba(255,233,200,0.68),1267px 296px rgba(255,255,255,0.92),1464px 1050px rgba(255,212,168,0.88),1663px 1035px rgba(255,233,200,0.96),1541px 1032px rgba(232,240,255,0.93),1647px 32px rgba(232,240,255,0.91),1456px 470px rgba(255,255,255,0.56),272px 738px rgba(255,255,255,0.72),924px 103px rgba(255,255,255,0.83),1394px 500px rgba(255,212,168,0.67),935px 143px rgba(232,240,255,0.95),188px 1077px rgba(255,255,255,0.89),970px 516px rgba(255,255,255,0.93),480px 420px rgba(255,233,200,0.88),942px 1011px rgba(255,212,168,0.58),1864px 588px rgba(255,255,255,0.83),1316px 406px rgba(255,255,255,0.82),679px 520px rgba(200,216,255,0.83),273px 25px rgba(255,212,168,0.58),550px 203px rgba(255,233,200,0.85),595px 1057px rgba(200,216,255,0.76),955px 242px rgba(232,240,255,0.64),175px 968px rgba(255,255,255,0.68),156px 1037px rgba(255,212,168,1.00),792px 429px rgba(255,233,200,0.58),184px 290px rgba(232,240,255,0.67),736px 271px rgba(232,240,255,0.92),1041px 572px rgba(255,255,255,0.87),473px 1019px rgba(255,212,168,0.73),325px 7px rgba(255,212,168,0.86),830px 618px rgba(255,233,200,0.74),770px 647px rgba(255,255,255,0.93),3px 664px rgba(200,216,255,0.93),245px 400px rgba(255,255,255,0.96),593px 518px rgba(200,216,255,0.58),799px 156px rgba(200,216,255,0.97),1547px 563px rgba(255,255,255,0.68);
+      animation: twinkle 5.5s ease-in-out infinite alternate, drift 90s linear infinite;
+    }
+
+    .stars--near {
+      width: 3px;
+      height: 3px;
+      box-shadow: 105px 584px rgba(255,233,200,0.66),544px 893px rgba(232,240,255,0.69),1583px 764px rgba(255,212,168,0.95),1662px 819px rgba(232,240,255,0.80),1473px 165px rgba(255,255,255,0.97),841px 923px rgba(232,240,255,0.89),1319px 586px rgba(255,212,168,0.57),1898px 260px rgba(255,233,200,0.76),703px 577px rgba(200,216,255,0.67),1512px 532px rgba(255,212,168,0.85),616px 989px rgba(232,240,255,0.85),245px 342px rgba(255,233,200,0.58),1025px 1018px rgba(232,240,255,0.65),1856px 681px rgba(255,212,168,0.74),1121px 394px rgba(255,233,200,0.59),700px 186px rgba(200,216,255,0.66),529px 413px rgba(255,255,255,0.89),845px 784px rgba(255,212,168,0.89),430px 771px rgba(200,216,255,0.70),127px 1020px rgba(200,216,255,0.81),737px 257px rgba(232,240,255,0.79),1618px 442px rgba(255,255,255,0.67),508px 787px rgba(255,212,168,0.84),884px 639px rgba(255,255,255,0.61),870px 969px rgba(232,240,255,0.77),149px 801px rgba(232,240,255,0.93),919px 508px rgba(255,255,255,0.65),311px 1069px rgba(255,255,255,0.97),1478px 936px rgba(255,255,255,0.80),80px 2px rgba(255,233,200,0.65),1883px 76px rgba(200,216,255,0.98),1283px 515px rgba(232,240,255,0.84),1430px 229px rgba(255,255,255,0.58),1074px 392px rgba(255,212,168,0.67),1618px 2px rgba(255,255,255,0.79),943px 570px rgba(200,216,255,0.84);
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
+      animation: twinkle 3.2s ease-in-out infinite alternate, drift 60s linear infinite;
+      animation-delay: -1.2s, 0s;
+    }
+
+    .space__vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at center, transparent 28%, rgba(2, 4, 14, 0.45) 70%, rgba(1, 2, 8, 0.78) 100%);
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.55; }
+      to { opacity: 1; }
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-40px, 18px, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stars--far,
+      .stars--mid,
+      .stars--near {
+        animation: none;
+      }
+    }
+
+    body > .sidecar {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Motion tokens: one easing curve and three speeds keep every animation consistent */
+    :root {
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 160ms;
+      --dur-med: 300ms;
+      --dur-slow: 560ms;
+      --surface: #fffaf5;
+      --ring: 0 0 0 1px rgba(204, 85, 0, 0.14);
+      --lift: 0 1px 2px rgba(80, 40, 10, 0.06), 0 6px 16px rgba(80, 40, 10, 0.06);
+    }
+
+    /* Fixed-size sidecar window, so switching views never changes its height */
+    .sidecar {
+      width: 460px;
+      height: 640px;
+      background: var(--tt-cream);
+      border-radius: 24px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 0 0 1px rgba(232, 196, 168, 0.9),
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 90px rgba(255, 124, 31, 0.14);
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-family: var(--font-brand);
+      font-weight: 800;
+      font-size: 1.85rem;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--tt-ink);
+    }
+
+    .brand span {
+      color: var(--tt-orange-deep);
+    }
+
+    .tagline {
+      margin: 8px 0 0;
+      font-size: 0.88rem;
+      color: var(--tt-ink-muted);
+      text-wrap: pretty;
+    }
+
+    .window-actions {
+      display: flex;
+      gap: 2px;
+      margin: -6px -10px 0 0;
+    }
+
+    /* Shared reset for every button in the panel (zero specificity, so component styles win) */
+    :where(.sidecar button) {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sidecar button:focus-visible {
+      outline: 2px solid var(--tt-orange-deep);
+      outline-offset: 2px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--tt-ink-muted);
+      transition-property: background-color, color, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--tt-cream-peach);
+      color: var(--tt-ink);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      color: var(--tt-orange-deep);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Two stacked views share one stage and crossfade (opacity + transform only) */
+    .stage {
+      position: relative;
+      flex: 1;
+      margin-top: 22px;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity var(--dur-med) var(--ease-out),
+        transform var(--dur-slow) var(--ease-out),
+        visibility 0s linear var(--dur-med);
+    }
+
+    .view--drop {
+      transform: scale(0.98);
+    }
+
+    [data-state="idle"] .view--drop,
+    [data-state="processing"] .view--drop,
+    [data-state="ready"] .view--results {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      transition:
+        opacity var(--dur-med) var(--ease-out),
+        transform var(--dur-slow) var(--ease-out),
+        visibility 0s;
+    }
+
+    /* --- Drop view --- */
+    .drop {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      border-radius: 20px;
+      border: 1.5px dashed var(--tt-orange-soft);
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255, 255, 255, 0.7), transparent 70%),
+        linear-gradient(180deg, #fff8f2 0%, var(--tt-cream-peach) 100%);
+      transition-property: border-color, background-color, transform;
+      transition-duration: var(--dur-med);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .drop:hover {
+      border-color: var(--tt-orange);
+    }
+
+    .drop.is-dragover {
+      border-style: solid;
+      border-color: var(--tt-orange);
+      transform: scale(1.01);
+    }
+
+    [data-state="processing"] .drop {
+      border-style: solid;
+      border-color: var(--tt-orange-soft);
+      cursor: progress;
+    }
+
+    .drop__icon {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--tt-orange-deep);
+      box-shadow: var(--ring), var(--lift);
+      transition: transform var(--dur-slow) var(--ease-out);
+    }
+
+    .drop__icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .drop:hover .drop__icon,
+    .drop.is-dragover .drop__icon {
+      transform: translateY(-3px);
+    }
+
+    /* Ring that orbits the icon while the sample is analyzed */
+    .drop__ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--tt-orange);
+      border-right-color: rgba(255, 124, 31, 0.35);
+      opacity: 0;
+      transform: scale(0.9);
+      transition:
+        opacity var(--dur-med) var(--ease-out),
+        transform var(--dur-med) var(--ease-out);
+    }
+
+    [data-state="processing"] .drop__ring {
+      opacity: 1;
+      transform: scale(1);
+      animation: spin 0.9s linear infinite;
+    }
+
+    .drop__title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-wrap: balance;
+    }
+
+    .drop__hint {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--tt-ink-muted);
+    }
+
+    /* Format chips and progress line share one slot and cross-fade */
+    .drop__extras {
+      display: grid;
+      place-items: center;
+      margin-top: 16px;
+    }
+
+    .drop__extras > * {
+      grid-area: 1 / 1;
+    }
+
+    .drop__formats {
+      display: flex;
+      gap: 6px;
+      transition: opacity var(--dur-med) var(--ease-out);
+    }
+
+    .format {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: var(--ring);
+      color: var(--tt-ink-muted);
+    }
+
+    [data-state="processing"] .drop__formats {
+      opacity: 0;
+    }
+
+    /* Thin progress line under the hint while processing */
+    .progress {
+      width: 180px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 172, 113, 0.35);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity var(--dur-med) var(--ease-out);
+    }
+
+    .progress > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--tt-orange-soft), var(--tt-orange));
+      transform: scaleX(var(--p, 0));
+      transform-origin: left;
+      transition: transform 480ms var(--ease-out);
+    }
+
+    [data-state="processing"] .progress {
+      opacity: 1;
+    }
+
+    /* Text that changes fades out, swaps, then fades back in */
+    .swap {
+      transition:
+        opacity 140ms var(--ease-out),
+        transform 140ms var(--ease-out);
+    }
+
+    .swap.is-swapping {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+
+    /* --- Results view --- */
+    .view--results {
+      gap: 18px;
+    }
+
+    /* Each block enters in sequence; exits happen at once with no delay */
+    .view--results > * {
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        opacity 280ms var(--ease-out),
+        transform 520ms var(--ease-out);
+    }
+
+    [data-state="ready"] .view--results > * {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(60ms + var(--i, 0) * 70ms);
+    }
+
+    .file-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 10px 10px 12px;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--ring), var(--lift);
+    }
+
+    .file-bar__status {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--tt-cream-peach);
+      color: var(--tt-orange-deep);
+    }
+
+    .file-bar__status svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+      transition:
+        opacity var(--dur-med) var(--ease-out),
+        transform var(--dur-med) var(--ease-out),
+        filter var(--dur-med) var(--ease-out);
+    }
+
+    [data-state="ready"] .file-bar__status svg {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      transition-delay: 260ms;
+    }
+
+    .file-bar__text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-bar__name {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-bar__meta {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--tt-ink-muted);
+    }
+
+    .btn-small {
+      flex: none;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--tt-ink-muted);
+      transition-property: background-color, color, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .btn-small:hover {
+      background: var(--tt-cream-peach);
+      color: var(--tt-ink);
+    }
+
+    .btn-small:active {
+      transform: scale(0.96);
+    }
+
+    .section-label {
+      margin: 0 0 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--tt-ink-muted);
+    }
+
+    .key-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--ring), var(--lift);
+    }
+
+    .key-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .key-name {
+      font-family: var(--font-brand);
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .conf {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--tt-ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .conf strong {
+      color: var(--tt-ink);
+      font-weight: 500;
+    }
+
+    .conf-bar {
+      height: 6px;
+      margin-top: 14px;
+      border-radius: 999px;
+      background: var(--tt-cream-peach);
+      overflow: hidden;
+    }
+
+    /* scaleX instead of width keeps the fill on the GPU (no layout work) */
+    .conf-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--tt-orange-soft), var(--tt-orange));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 260ms var(--ease-out);
+    }
+
+    [data-state="ready"] .conf-bar > i {
+      transform: scaleX(var(--conf, 0));
+      transition: transform 900ms var(--ease-out) 320ms;
+    }
+
+    .alts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--tt-ink-muted);
+    }
+
+    .alt {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tt-cream);
+      box-shadow: var(--ring);
+      color: var(--tt-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .alt span {
+      color: var(--tt-ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    .chord-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .chord {
+      padding: 14px 8px 12px;
+      text-align: center;
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--ring), var(--lift);
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+      transition:
+        opacity 240ms var(--ease-out),
+        transform 480ms var(--ease-out),
+        background-color var(--dur-med) var(--ease-out),
+        color var(--dur-med) var(--ease-out);
+    }
+
+    [data-state="ready"] .chord {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(240ms + var(--c, 0) * 60ms);
+    }
+
+    .chord.is-active {
+      background: var(--tt-orange);
+      color: #fffaf5;
+      box-shadow:
+        0 0 0 1px var(--tt-orange-deep),
+        0 8px 18px rgba(204, 85, 0, 0.28);
+    }
+
+    .chord__name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .chord__when {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      opacity: 0.75;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .control-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--tt-ink-muted);
+    }
+
+    /* Track used by both the BPM stepper and the grid toggle (radius 12 = 8 + 4 padding) */
+    .track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--tt-cream-peach);
+    }
+
+    .stepper-btn {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--tt-ink-muted);
+      transition-property: background-color, color, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .stepper-btn:hover {
+      background: var(--surface);
+      color: var(--tt-ink);
+    }
+
+    .stepper-btn:active {
+      transform: scale(0.96);
+    }
+
+    .stepper-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .bpm-input {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--tt-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-input:focus-visible {
+      outline: 2px solid var(--tt-orange-deep);
+      outline-offset: -2px;
+      border-radius: 8px;
+    }
+
+    .segment {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--tt-ink-muted);
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+
+    .segment[aria-pressed="true"] {
+      color: var(--tt-ink);
+    }
+
+    /* White pill that slides between the two grid options */
+    .segment-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(80, 40, 10, 0.1), 0 2px 6px rgba(80, 40, 10, 0.06);
+      transition: transform var(--dur-med) var(--ease-out);
+    }
+
+    .track[data-grid="bar"] .segment-indicator {
+      transform: translateX(100%);
+    }
+
+    .actions {
+      margin-top: auto;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 14px;
+      background: var(--tt-orange);
+      color: #fffaf5;
+      font-weight: 600;
+      font-size: 0.98rem;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 0 0 1px var(--tt-orange-deep),
+        0 8px 20px rgba(204, 85, 0, 0.28);
+      transition-property: background-color, box-shadow, transform;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background: var(--tt-orange-deep);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    /* Download icon cross-fades to a check when the export finishes */
+    .btn-primary__icon {
+      position: relative;
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn-primary__icon svg {
+      position: absolute;
+      inset: 0;
+      width: 18px;
+      height: 18px;
+      transition:
+        opacity var(--dur-med) cubic-bezier(0.2, 0, 0, 1),
+        transform var(--dur-med) cubic-bezier(0.2, 0, 0, 1),
+        filter var(--dur-med) cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .btn-primary__icon .icon-done {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .btn-primary.is-done .icon-download {
+      opacity: 0;
+      transform: scale(0.25);
+      filter: blur(4px);
+    }
+
+    .btn-primary.is-done .icon-done {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidecar *,
+      .sidecar *::before,
+      .sidecar *::after {
+        transition-duration: 1ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="space" aria-hidden="true">
+    <div class="space__milky"></div>
+    <div class="space__glow space__glow--a"></div>
+    <div class="space__glow space__glow--b"></div>
+    <div class="space__glow space__glow--c"></div>
+    <div class="stars stars--far"></div>
+    <div class="stars stars--mid"></div>
+    <div class="stars stars--near"></div>
+    <div class="space__vignette"></div>
+  </div>
+
+  <main class="sidecar" id="sidecar" data-state="idle" aria-label="TrackTurn sidecar">
+    <header class="titlebar">
+      <div>
+        <div class="brand">Track<span>Turn</span></div>
+        <p class="tagline">Melody in, key, scale and chords out</p>
+      </div>
+      <div class="window-actions">
+        <button type="button" class="icon-btn" id="pinBtn" aria-pressed="true" aria-label="Keep on top">
+          <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <!-- View 1: empty state + processing -->
+      <section class="view view--drop" aria-label="Load audio">
+        <button type="button" class="drop" id="dropZone">
+          <span class="drop__icon" aria-hidden="true">
+            <span class="drop__ring"></span>
+            <svg viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg>
+          </span>
+          <span class="drop__title swap" id="dropTitle">Drop a melodic loop</span>
+          <span class="drop__hint swap" id="dropHint">or click to try the demo sample</span>
+          <span class="drop__extras" aria-hidden="true">
+            <span class="drop__formats">
+              <span class="format">.wav</span>
+              <span class="format">.mp3</span>
+            </span>
+            <span class="progress"><i id="progressFill"></i></span>
+          </span>
+        </button>
+      </section>
+
+      <!-- View 2: results, each block staggered in with --i -->
+      <section class="view view--results" aria-label="Analysis results">
+        <div class="file-bar" style="--i: 0">
+          <span class="file-bar__status" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <div class="file-bar__text">
+            <div class="file-bar__name" id="fileName">loop_dorian.wav</div>
+            <div class="file-bar__meta">Analyzed · 4 chords</div>
+          </div>
+          <button type="button" class="btn-small" id="replaceBtn">Replace</button>
+        </div>
+
+        <div style="--i: 1">
+          <div class="section-label">Key &amp; scale</div>
+          <div class="key-card">
+            <div class="key-row">
+              <div class="key-name">D Dorian</div>
+              <div class="conf">confidence <strong id="confValue">0.00</strong></div>
+            </div>
+            <div class="conf-bar" aria-hidden="true"><i style="--conf: 0.78"></i></div>
+            <div class="alts">
+              Also close
+              <span class="alt">D minor <span>0.71</span></span>
+              <span class="alt">C major <span>0.64</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="--i: 2">
+          <div class="section-label">Chords</div>
+          <div class="chord-strip" role="list">
+            <div class="chord is-active" role="listitem" style="--c: 0"><div class="chord__name">Dm7</div><div class="chord__when">0.0–1.0s</div></div>
+            <div class="chord" role="listitem" style="--c: 1"><div class="chord__name">G7</div><div class="chord__when">1.0–2.0s</div></div>
+            <div class="chord" role="listitem" style="--c: 2"><div class="chord__name">Cmaj7</div><div class="chord__when">2.0–3.0s</div></div>
+            <div class="chord" role="listitem" style="--c: 3"><div class="chord__name">Am7</div><div class="chord__when">3.0–4.0s</div></div>
+          </div>
+        </div>
+
+        <div class="controls" style="--i: 3">
+          <div>
+            <label class="control-label" for="bpmInput">BPM</label>
+            <div class="track">
+              <button type="button" class="stepper-btn" data-step="-1" aria-label="Decrease BPM">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+              </button>
+              <input class="bpm-input" id="bpmInput" inputmode="numeric" value="120" />
+              <button type="button" class="stepper-btn" data-step="1" aria-label="Increase BPM">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <span class="control-label" id="gridLabel">Grid</span>
+            <div class="track" id="gridTrack" data-grid="half_bar" role="group" aria-labelledby="gridLabel">
+              <span class="segment-indicator" aria-hidden="true"></span>
+              <button type="button" class="segment" data-grid="half_bar" aria-pressed="true">½ bar</button>
+              <button type="button" class="segment" data-grid="bar" aria-pressed="false">1 bar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions" style="--i: 4">
+          <button type="button" class="btn-primary" id="exportBtn">
+            <span class="btn-primary__icon" aria-hidden="true">
+              <svg class="icon-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+              <svg class="icon-done" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            <span class="swap" id="exportLabel">Export MIDI</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <p class="sr-only" id="announcer" aria-live="polite"></p>
+  </main>
+
+  <script>
+    /**
+     * Mock UI flow for the TrackTurn prototype (no real analysis yet):
+     * idle → processing (stepped progress) → ready (staggered results).
+     * Every visual change is a CSS transition driven by data-state, so
+     * clicking Replace mid-animation reverses smoothly instead of snapping.
+     */
+    (function () {
+      const sidecar = document.getElementById("sidecar");
+      const drop = document.getElementById("dropZone");
+      const dropTitle = document.getElementById("dropTitle");
+      const dropHint = document.getElementById("dropHint");
+      const progressFill = document.getElementById("progressFill");
+      const fileName = document.getElementById("fileName");
+      const confValue = document.getElementById("confValue");
+      const announcer = document.getElementById("announcer");
+      const exportBtn = document.getElementById("exportBtn");
+      const exportLabel = document.getElementById("exportLabel");
+
+      const CONFIDENCE = 0.78;
+      const AUDIO_EXT = /\.(wav|mp3)$/i;
+      let timers = [];
+      let countFrame = 0;
+
+      function later(fn, ms) {
+        timers.push(window.setTimeout(fn, ms));
+      }
+
+      function clearTimers() {
+        timers.forEach(window.clearTimeout);
+        timers = [];
+        cancelAnimationFrame(countFrame);
+      }
+
+      // Fade text out, swap it, fade back in, so labels never pop.
+      function swapText(el, text) {
+        if (el.textContent === text) return;
+        el.classList.add("is-swapping");
+        window.setTimeout(function () {
+          el.textContent = text;
+          el.classList.remove("is-swapping");
+        }, 140);
+      }
+
+      function setProgress(p) {
+        progressFill.style.setProperty("--p", String(p));
+      }
+
+      // Count the confidence number up in step with the bar fill.
+      function countUp(target, duration) {
+        const start = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          confValue.textContent = (target * eased).toFixed(2);
+          if (t < 1) countFrame = requestAnimationFrame(frame);
+        }
+        countFrame = requestAnimationFrame(frame);
+      }
+
+      function analyze(name) {
+        if (sidecar.dataset.state === "processing") return;
+        clearTimers();
+        fileName.textContent = name;
+        confValue.textContent = "0.00";
+        setProgress(0);
+        sidecar.dataset.state = "processing";
+        swapText(dropTitle, "Analyzing " + name);
+        swapText(dropHint, "Extracting melody notes…");
+
+        later(function () { setProgress(0.2); }, 60);
+        later(function () { setProgress(0.55); swapText(dropHint, "Matching key and scale…"); }, 550);
+        later(function () { setProgress(0.85); swapText(dropHint, "Building chords…"); }, 1050);
+        later(function () { setProgress(1); }, 1450);
+        later(function () {
+          sidecar.dataset.state = "ready";
+          announcer.textContent = "Analysis complete: D Dorian, 4 chords.";
+          later(function () { countUp(CONFIDENCE, 900); }, 320);
+        }, 1700);
+      }
+
+      function reset() {
+        clearTimers();
+        sidecar.dataset.state = "idle";
+        setProgress(0);
+        swapText(dropTitle, "Drop a melodic loop");
+        swapText(dropHint, "or click to try the demo sample");
+        exportBtn.classList.remove("is-done");
+        exportLabel.textContent = "Export MIDI";
+      }
+
+      drop.addEventListener("click", function () {
+        analyze("loop_dorian.wav");
+      });
+
+      // Drag and drop: highlight while hovering, analyze the dropped file's name.
+      drop.addEventListener("dragenter", function (event) {
+        event.preventDefault();
+        drop.classList.add("is-dragover");
+      });
+      drop.addEventListener("dragover", function (event) {
+        event.preventDefault();
+      });
+      drop.addEventListener("dragleave", function (event) {
+        if (!drop.contains(event.relatedTarget)) drop.classList.remove("is-dragover");
+      });
+      drop.addEventListener("drop", function (event) {
+        event.preventDefault();
+        drop.classList.remove("is-dragover");
+        const file = event.dataTransfer.files[0];
+        if (!file) return;
+        if (!AUDIO_EXT.test(file.name)) {
+          swapText(dropHint, "Use a .wav or .mp3 file");
+          return;
+        }
+        analyze(file.name);
+      });
+      // Stop the browser from opening files dropped outside the panel.
+      window.addEventListener("dragover", function (event) { event.preventDefault(); });
+      window.addEventListener("drop", function (event) { event.preventDefault(); });
+
+      document.getElementById("replaceBtn").addEventListener("click", reset);
+
+      document.getElementById("pinBtn").addEventListener("click", function () {
+        const pressed = this.getAttribute("aria-pressed") === "true";
+        this.setAttribute("aria-pressed", String(!pressed));
+      });
+
+      // BPM stepper: clamp to a sensible tempo range.
+      const bpmInput = document.getElementById("bpmInput");
+      document.querySelectorAll(".stepper-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const next = (parseInt(bpmInput.value, 10) || 120) + Number(btn.dataset.step);
+          bpmInput.value = String(Math.min(240, Math.max(40, next)));
+        });
+      });
+
+      // Grid toggle: move the indicator and keep aria-pressed in sync.
+      const gridTrack = document.getElementById("gridTrack");
+      gridTrack.querySelectorAll(".segment").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          gridTrack.dataset.grid = btn.dataset.grid;
+          gridTrack.querySelectorAll(".segment").forEach(function (other) {
+            other.setAttribute("aria-pressed", String(other === btn));
+          });
+        });
+      });
+
+      exportBtn.addEventListener("click", function () {
+        if (exportBtn.classList.contains("is-done")) return;
+        exportBtn.classList.add("is-done");
+        swapText(exportLabel, "Exported");
+        window.setTimeout(function () {
+          exportBtn.classList.remove("is-done");
+          swapText(exportLabel, "Export MIDI");
+        }, 1800);
+      });
+    })();
+  </script>
+</body>
+</html>
