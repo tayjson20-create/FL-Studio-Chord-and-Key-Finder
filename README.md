@@ -129,6 +129,7 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Melody pitch extraction (timed note events via librosa pYIN)
 - [x] Key detection (tonic + major/minor with confidence)
 - [x] Specific scale matching + alternatives
+- [x] Melody segmentation (bar / half-bar, `--bpm` / `--grid`)
 - [ ] Chord generation + MIDI export
 - [ ] Desktop sidecar UI
 

@@ -1,9 +1,8 @@
 """Command-line entry point for the app.
 
 Running `python -m fl_chord_key` or the `fl-chord-key` script lands here.
-Today it loads audio, extracts melody notes (pYIN), guesses key
-(major/minor), and matches a specific scale with alternatives.
-Later steps add chords → MIDI.
+Today it loads audio, extracts melody notes (pYIN), guesses key/scale,
+and segments the melody onto a bar / half-bar grid. Later: chords → MIDI.
 """
 
 from __future__ import annotations
@@ -16,6 +15,7 @@ from fl_chord_key.audio import AudioLoadError, load_audio
 from fl_chord_key.key import detect_key
 from fl_chord_key.pitch import extract_melody_notes
 from fl_chord_key.scale import match_scale
+from fl_chord_key.segment import segment_melody
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,6 +31,18 @@ def build_parser() -> argparse.ArgumentParser:
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
+    )
+    parser.add_argument(
+        "--bpm",
+        type=float,
+        default=120.0,
+        help="Tempo for bar/half-bar segmentation (default: 120)",
+    )
+    parser.add_argument(
+        "--grid",
+        choices=("half_bar", "bar"),
+        default="half_bar",
+        help="Segmentation grid size (default: half_bar)",
     )
     parser.add_argument(
         "audio",
@@ -55,8 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     # No file yet: print a friendly status so bare `fl-chord-key` is still useful.
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
-        print("Usage: fl-chord-key path\\to\\loop.wav")
-        print("Loaded audio → melody notes → key/scale → (next) chords → MIDI")
+        print("Usage: fl-chord-key [--bpm 120] [--grid half_bar] path\\to\\loop.wav")
+        print("Loaded audio → melody notes → key/scale → segments → (next) chords")
         return 0
 
     # Pipeline stage 1: turn the file into a normalized mono buffer.
@@ -110,7 +122,17 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"Alternatives : {alt_txt}")
 
-    print("Next step on the roadmap: chord generation from melody.")
+    # Pipeline stage 4a: chop notes onto a 4/4 bar or half-bar grid.
+    segments = segment_melody(notes, bpm=args.bpm, grid=args.grid)
+    print(f"Segments     : {len(segments)} × {args.grid} @ {args.bpm:g} BPM")
+    for seg in segments:
+        midi_list = ",".join(str(n.midi) for n in seg.notes) or "-"
+        print(
+            f"  [{seg.index}] {seg.start_s:.3f}–{seg.end_s:.3f}s  "
+            f"notes={len(seg.notes)} ({midi_list})"
+        )
+
+    print("Next step on the roadmap: diatonic chord generation.")
     return 0
 
 
