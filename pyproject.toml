@@ -23,9 +23,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+# Native desktop window for the TrackTurn sidecar UI.
+ui = ["pywebview>=5"]
 
 [project.scripts]
 fl-chord-key = "fl_chord_key.__main__:main"
+trackturn = "fl_chord_key.desktop:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

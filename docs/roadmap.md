@@ -31,7 +31,8 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 
 ## Desktop UX (after core works)
 
-- [ ] Always-on-top sidecar window (drop audio in)
+- [x] Always-on-top sidecar window (`trackturn`, pywebview)
+- [ ] Drop audio in → real analysis in the window
 - [ ] Chord strip UI (labels + confidence)
 - [ ] Drag / drop or one-click MIDI into FL workflow
 

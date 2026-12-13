@@ -133,7 +133,8 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Diatonic chord generation from melody segments
 - [x] Basic voice-leading (closed voicings, small motion)
 - [x] MIDI export (`--midi`)
-- [ ] Desktop sidecar UI
+- [x] Desktop sidecar window (always-on-top, `trackturn`)
+- [ ] Real drop → analysis in the window
 
 ---
 
@@ -181,6 +182,18 @@ pytest
 Passing a file runs the full analysis path (notes → key/scale → segments → chords). Add `--midi` to write `<name>_chords.mid` next to the audio, or `--midi-out path\to\out.mid` for an explicit path.
 
 You do **not** need to bring your own loop yet — fixtures include a short A4 sine as WAV (and MP3 is created automatically by tests if missing).
+
+### TrackTurn desktop window
+
+The sidecar opens as its own always-on-top window (no browser tab):
+
+```powershell
+pip install -e ".[ui]"
+trackturn
+# or: python -m fl_chord_key.desktop
+```
+
+The pin button toggles always-on-top; the × closes the app. Analysis in the window is still demo data until the drop → pipeline step lands.
 
 ---
 

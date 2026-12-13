@@ -940,7 +940,7 @@
         <button type="button" class="icon-btn" id="pinBtn" aria-pressed="true" aria-label="Keep on top">
           <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
         </button>
-        <button type="button" class="icon-btn" aria-label="Close">
+        <button type="button" class="icon-btn" id="closeBtn" aria-label="Close">
           <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
@@ -1166,9 +1166,23 @@
 
       document.getElementById("replaceBtn").addEventListener("click", reset);
 
-      document.getElementById("pinBtn").addEventListener("click", function () {
-        const pressed = this.getAttribute("aria-pressed") === "true";
-        this.setAttribute("aria-pressed", String(!pressed));
+      // In the desktop app, pywebview injects window.pywebview.api (Python bridge).
+      // In a plain browser it is missing, so the buttons only change their look.
+      function desktopApi() {
+        return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+      }
+
+      const pinBtn = document.getElementById("pinBtn");
+      pinBtn.addEventListener("click", function () {
+        const next = pinBtn.getAttribute("aria-pressed") !== "true";
+        pinBtn.setAttribute("aria-pressed", String(next));
+        const api = desktopApi();
+        if (api) api.set_on_top(next);
+      });
+
+      document.getElementById("closeBtn").addEventListener("click", function () {
+        const api = desktopApi();
+        if (api) api.close();
       });
 
       // BPM stepper: clamp to a sensible tempo range.
