@@ -12,6 +12,9 @@ build/
 models/
 .cache/
 
+# Third-party agent skills (sources pinned in skills-lock.json)
+.agents/
+
 # OS / IDE
 .DS_Store
 Thumbs.db
