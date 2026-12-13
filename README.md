@@ -193,9 +193,7 @@ trackturn
 # or: python -m fl_chord_key.desktop
 ```
 
-Drop a `.wav` / `.mp3` on the window (or click it to pick a file) to run the real analysis. Use the play button on the results bar to hear the loop back. Changing BPM or grid re-runs analysis, and **Export MIDI** writes `<name>_chords.mid` next to the sample. The pin button toggles always-on-top; the × closes the app.
-
-BPM is still set by hand (default 120) — set it to the tempo you played at so chords line up with your bars. Auto-detect is next on the roadmap.
+Drop a `.wav` / `.mp3` on the window (or click it to pick a file) to run the real analysis. TrackTurn estimates BPM from the loop on the first pass (you can still change it with the steppers). Use the play button on the results bar to hear the loop back. Changing BPM or grid re-runs analysis, and **Export MIDI** writes `<name>_chords.mid` next to the sample. The pin button toggles always-on-top; the × closes the app.
 
 Opening `ui/trackturn-sidecar-mockup.html` in a plain browser still works as a design preview with demo data.
 

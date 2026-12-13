@@ -1148,6 +1148,8 @@
       const DEMO_RESULT = {
         ok: true,
         fileName: "loop_dorian.wav",
+        bpm: 120,
+        bpmDetected: true,
         durationS: 4,
         noteCount: 16,
         scale: "D Dorian",
@@ -1246,10 +1248,17 @@
       // Write one analysis result into the results view (no state change).
       function render(data) {
         fileName.textContent = data.fileName;
+        // Keep the BPM field in sync with what analysis actually used.
+        if (typeof data.bpm === "number") {
+          bpmInput.value = String(Math.round(data.bpm));
+        }
         const count = data.chords.length;
+        const bpmBit = data.bpmDetected
+          ? " · " + Math.round(data.bpm) + " BPM detected"
+          : " · " + Math.round(data.bpm) + " BPM";
         fileMeta.textContent =
           "Analyzed · " + count + (count === 1 ? " chord" : " chords") +
-          " · " + data.durationS.toFixed(1) + " s";
+          " · " + data.durationS.toFixed(1) + " s" + bpmBit;
         keyName.textContent = data.scale;
         confFill.style.setProperty("--conf", String(data.confidence));
 
@@ -1332,6 +1341,7 @@
       }
 
       // Desktop path: run the Python pipeline on a real file.
+      // First pass sends null BPM so Python auto-detects; steppers re-run with a number.
       async function analyzePath(path) {
         const api = desktopApi();
         if (!api || sidecar.dataset.state === "processing") return;
@@ -1340,7 +1350,7 @@
         startProcessing(baseName(path));
         try {
           const [data] = await Promise.all([
-            api.analyze(path, currentBpm(), currentGrid()),
+            api.analyze(path, null, currentGrid()),
             wait(MIN_PROCESSING_MS),
           ]);
           if (myRun !== runId) return;

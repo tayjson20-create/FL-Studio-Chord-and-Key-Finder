@@ -24,8 +24,7 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 
 ## Chords from melody
 
-- [x] Segment melody by bar / half-bar (user-set tempo; auto-detect next)
-- [ ] Auto-detect BPM from the loop (librosa), keep manual override
+- [x] Segment melody by bar / half-bar (auto BPM + manual override)
 - [x] Generate diatonic triads / simple 7ths that cover melody tones
 - [x] Basic voice-leading / root motion smoothing
 - [x] Export labeled chord list + `.mid` file

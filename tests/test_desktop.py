@@ -89,6 +89,7 @@ def test_audio_data_url_returns_playable_payload(tmp_path) -> None:
     api._last_result = AnalysisResult(
         path=wav,
         bpm=120.0,
+        bpm_detected=True,
         grid="half_bar",
         duration_s=0.1,
         note_count=0,

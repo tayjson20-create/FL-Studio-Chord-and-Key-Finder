@@ -48,10 +48,20 @@ def test_analyze_file_returns_display_ready_dict(c_major_loop: Path) -> None:
 
     assert data["ok"] is True
     assert data["fileName"] == "c_major_loop.wav"
+    assert data["bpm"] == 120
+    assert data["bpmDetected"] is False
     assert data["scale"].startswith("C ")
     assert 0.0 <= data["confidence"] <= 1.0
     assert data["chords"], "expected at least one chord"
     assert {"label", "start", "end"} <= set(data["chords"][0])
+
+
+def test_analyze_file_auto_detects_bpm_when_omitted(c_major_loop: Path) -> None:
+    """Omitting bpm runs tempo detection and flags bpmDetected in the JSON."""
+    result = analyze_file(c_major_loop, bpm=None)
+    data = result.to_dict()
+    assert data["bpmDetected"] is True
+    assert 40 <= data["bpm"] <= 240
 
 
 def test_unsupported_extension_is_a_friendly_error(tmp_path: Path) -> None:

@@ -17,6 +17,7 @@ from fl_chord_key.midi_export import export_chords_midi
 from fl_chord_key.pitch import extract_melody_notes
 from fl_chord_key.scale import match_scale
 from fl_chord_key.segment import segment_melody
+from fl_chord_key.tempo import detect_bpm
 
 SUPPORTED_EXTENSIONS = (".wav", ".mp3", ".flac", ".ogg")
 GRIDS = ("half_bar", "bar")
@@ -35,6 +36,7 @@ class AnalysisResult:
 
     path: Path
     bpm: float
+    bpm_detected: bool
     grid: str
     duration_s: float
     note_count: int
@@ -51,6 +53,7 @@ class AnalysisResult:
             "fileName": self.path.name,
             "path": str(self.path),
             "bpm": self.bpm,
+            "bpmDetected": self.bpm_detected,
             "grid": self.grid,
             "durationS": round(self.duration_s, 2),
             "noteCount": self.note_count,
@@ -77,12 +80,18 @@ def _display_scale(tonic: str, scale: str) -> str:
     return f"{tonic} {scale.replace('_', ' ').title()}"
 
 
-def analyze_file(path: str | Path, *, bpm: float = 120.0, grid: str = "half_bar") -> AnalysisResult:
+def analyze_file(
+    path: str | Path,
+    *,
+    bpm: float | None = None,
+    grid: str = "half_bar",
+) -> AnalysisResult:
     """Analyze one instrumental loop and return what the sidecar displays.
 
     Args:
         path: Audio file (.wav, .mp3, .flac, .ogg).
-        bpm: Tempo used to cut the melody into bar / half-bar windows.
+        bpm: Tempo for bar / half-bar windows. ``None`` means estimate it
+            from the audio (the UI does this on the first pass).
         grid: ``"half_bar"`` or ``"bar"`` — one chord per window.
 
     Raises:
@@ -93,14 +102,18 @@ def analyze_file(path: str | Path, *, bpm: float = 120.0, grid: str = "half_bar"
         raise AnalysisError("Use a .wav or .mp3 file")
     if grid not in GRIDS:
         raise AnalysisError(f"Unknown grid: {grid}")
-    # Same tempo range the UI stepper allows; keeps windows a sensible length.
-    if not 40 <= bpm <= 240:
+    if bpm is not None and not 40 <= bpm <= 240:
         raise AnalysisError("BPM must be between 40 and 240")
 
     try:
         buffer = load_audio(audio_path)
     except AudioLoadError as exc:
         raise AnalysisError(str(exc)) from exc
+
+    # Auto-detect when the caller did not pick a tempo (first drop in the UI).
+    bpm_detected = bpm is None
+    if bpm is None:
+        bpm = detect_bpm(buffer.samples, buffer.sample_rate)
 
     notes = extract_melody_notes(buffer)
     if not notes:
@@ -119,6 +132,7 @@ def analyze_file(path: str | Path, *, bpm: float = 120.0, grid: str = "half_bar"
     return AnalysisResult(
         path=buffer.path,
         bpm=bpm,
+        bpm_detected=bpm_detected,
         grid=grid,
         duration_s=buffer.duration_seconds,
         note_count=len(notes),

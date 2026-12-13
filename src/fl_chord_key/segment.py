@@ -2,7 +2,7 @@
 
 Splits timed NoteEvents onto a simple 4/4 grid so later chord picking
 can choose one chord per window. Tempo is user-set or a default BPM
-for now (auto tempo detection can come later).
+(tempo comes from the user or from ``detect_bpm`` in ``tempo.py``).
 
 Example at 120 BPM:
   - 1 beat  = 0.5 s

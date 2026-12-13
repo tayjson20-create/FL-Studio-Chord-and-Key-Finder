@@ -19,6 +19,7 @@ from fl_chord_key.midi_export import export_chords_midi
 from fl_chord_key.pitch import extract_melody_notes
 from fl_chord_key.scale import match_scale
 from fl_chord_key.segment import segment_melody
+from fl_chord_key.tempo import detect_bpm
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -38,8 +39,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--bpm",
         type=float,
-        default=120.0,
-        help="Tempo for bar/half-bar segmentation and MIDI (default: 120)",
+        default=None,
+        help="Tempo for bar/half-bar segmentation and MIDI (default: auto-detect)",
     )
     parser.add_argument(
         "--grid",
@@ -83,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
         print(
-            "Usage: fl-chord-key [--bpm 120] [--grid half_bar] "
+            "Usage: fl-chord-key [--bpm BPM] [--grid half_bar] "
             "[--midi] [--midi-out out.mid] path\\to\\loop.wav"
         )
         print("Loaded audio → melody notes → key/scale → segments → chords → MIDI")
@@ -140,9 +141,15 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"Alternatives : {alt_txt}")
 
-    # Pipeline stage 4a: chop notes onto a 4/4 bar or half-bar grid.
-    segments = segment_melody(notes, bpm=args.bpm, grid=args.grid)
-    print(f"Segments     : {len(segments)} × {args.grid} @ {args.bpm:g} BPM")
+    # Pipeline stage 4a: tempo (auto or --bpm), then chop onto a 4/4 grid.
+    if args.bpm is None:
+        bpm = detect_bpm(buffer.samples, buffer.sample_rate)
+        bpm_note = "auto"
+    else:
+        bpm = args.bpm
+        bpm_note = "user"
+    segments = segment_melody(notes, bpm=bpm, grid=args.grid)
+    print(f"Segments     : {len(segments)} × {args.grid} @ {bpm:g} BPM ({bpm_note})")
     for seg in segments:
         midi_list = ",".join(str(n.midi) for n in seg.notes) or "-"
         print(
@@ -182,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
                 if args.midi_out
                 else buffer.path.with_name(f"{buffer.path.stem}_chords.mid")
             )
-            written = export_chords_midi(progression, midi_path, bpm=args.bpm)
+            written = export_chords_midi(progression, midi_path, bpm=bpm)
             print(f"MIDI         : wrote {written}")
 
     print("Core analysis path complete. Next roadmap: desktop sidecar UI.")
