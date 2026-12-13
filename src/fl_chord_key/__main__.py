@@ -1,19 +1,21 @@
 """Command-line entry point for the app.
 
 Running `python -m fl_chord_key` or the `fl-chord-key` script lands here.
-Today it loads audio, extracts melody notes (pYIN), guesses key/scale,
-segments the melody, and picks diatonic chords per window. Later: MIDI export.
+Full analysis path today: load audio → melody notes → key/scale →
+segments → diatonic chords → optional MIDI export for FL Studio.
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from fl_chord_key import __version__
 from fl_chord_key.audio import AudioLoadError, load_audio
 from fl_chord_key.chords import generate_progression, smooth_voice_leading
 from fl_chord_key.key import detect_key
+from fl_chord_key.midi_export import export_chords_midi
 from fl_chord_key.pitch import extract_melody_notes
 from fl_chord_key.scale import match_scale
 from fl_chord_key.segment import segment_melody
@@ -37,13 +39,25 @@ def build_parser() -> argparse.ArgumentParser:
         "--bpm",
         type=float,
         default=120.0,
-        help="Tempo for bar/half-bar segmentation (default: 120)",
+        help="Tempo for bar/half-bar segmentation and MIDI (default: 120)",
     )
     parser.add_argument(
         "--grid",
         choices=("half_bar", "bar"),
         default="half_bar",
         help="Segmentation grid size (default: half_bar)",
+    )
+    # Separate flag + path so `--midi file.wav` does not steal the audio argument.
+    parser.add_argument(
+        "--midi",
+        action="store_true",
+        help="Write voiced chords to <audio>_chords.mid (or --midi-out path)",
+    )
+    parser.add_argument(
+        "--midi-out",
+        metavar="PATH",
+        default=None,
+        help="Explicit .mid output path (implies MIDI export)",
     )
     parser.add_argument(
         "audio",
@@ -68,8 +82,11 @@ def main(argv: list[str] | None = None) -> int:
     # No file yet: print a friendly status so bare `fl-chord-key` is still useful.
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
-        print("Usage: fl-chord-key [--bpm 120] [--grid half_bar] path\\to\\loop.wav")
-        print("Loaded audio → melody notes → key/scale → segments → chords → (next) MIDI")
+        print(
+            "Usage: fl-chord-key [--bpm 120] [--grid half_bar] "
+            "[--midi] [--midi-out out.mid] path\\to\\loop.wav"
+        )
+        print("Loaded audio → melody notes → key/scale → segments → chords → MIDI")
         return 0
 
     # Pipeline stage 1: turn the file into a normalized mono buffer.
@@ -133,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
             f"notes={len(seg.notes)} ({midi_list})"
         )
 
-    # Pipeline stage 4b: one diatonic chord per non-empty segment.
+    # Pipeline stage 4b + 5: chords, voice-leading, optional MIDI file.
+    progression = []
     if scale is None:
         print("Chords       : (need a scale match first)")
     else:
@@ -154,7 +172,20 @@ def main(argv: list[str] | None = None) -> int:
                     f"midi=[{voicing}]"
                 )
 
-    print("Next step on the roadmap: MIDI export.")
+    want_midi = args.midi or args.midi_out is not None
+    if want_midi:
+        if not progression:
+            print("MIDI         : skipped (no chords to export)", file=sys.stderr)
+        else:
+            midi_path = (
+                Path(args.midi_out)
+                if args.midi_out
+                else buffer.path.with_name(f"{buffer.path.stem}_chords.mid")
+            )
+            written = export_chords_midi(progression, midi_path, bpm=args.bpm)
+            print(f"MIDI         : wrote {written}")
+
+    print("Core analysis path complete. Next roadmap: desktop sidecar UI.")
     return 0
 
 

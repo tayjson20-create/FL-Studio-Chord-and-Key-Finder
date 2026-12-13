@@ -132,7 +132,7 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Melody segmentation (bar / half-bar, `--bpm` / `--grid`)
 - [x] Diatonic chord generation from melody segments
 - [x] Basic voice-leading (closed voicings, small motion)
-- [ ] MIDI export
+- [x] MIDI export (`--midi`)
 - [ ] Desktop sidecar UI
 
 ---
@@ -164,6 +164,8 @@ fl-chord-key
 fl-chord-key --version
 fl-chord-key .\fixtures\sine_a4.wav
 fl-chord-key .\fixtures\sine_a4.mp3
+fl-chord-key --midi .\fixtures\sine_a4.wav
+fl-chord-key --midi-out .\exports\loop_chords.mid .\fixtures\sine_a4.wav
 pytest
 ```
 
@@ -176,7 +178,7 @@ pytest
 
 `.wav` / `.flac` / `.ogg` load via `soundfile`. `.mp3` loads via a **bundled ffmpeg** (`imageio-ffmpeg`) — no separate ffmpeg install needed.
 
-Passing a file loads audio and runs **melody pitch extraction** (librosa pYIN), printing timed note events (e.g. A4 / MIDI 69 on the sine fixture).
+Passing a file runs the full analysis path (notes → key/scale → segments → chords). Add `--midi` to write `<name>_chords.mid` next to the audio, or `--midi-out path\to\out.mid` for an explicit path.
 
 You do **not** need to bring your own loop yet — fixtures include a short A4 sine as WAV (and MP3 is created automatically by tests if missing).
 

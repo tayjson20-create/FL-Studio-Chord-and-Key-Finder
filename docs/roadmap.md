@@ -27,7 +27,7 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 - [x] Segment melody by bar / half-bar (tempo: detect or user-set)
 - [x] Generate diatonic triads / simple 7ths that cover melody tones
 - [x] Basic voice-leading / root motion smoothing
-- [ ] Export labeled chord list + `.mid` file
+- [x] Export labeled chord list + `.mid` file
 
 ## Desktop UX (after core works)
 
