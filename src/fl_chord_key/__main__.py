@@ -2,7 +2,7 @@
 
 Running `python -m fl_chord_key` or the `fl-chord-key` script lands here.
 Today it loads audio, extracts melody notes (pYIN), guesses key/scale,
-and segments the melody onto a bar / half-bar grid. Later: chords → MIDI.
+segments the melody, and picks diatonic chords per window. Later: MIDI export.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ import sys
 
 from fl_chord_key import __version__
 from fl_chord_key.audio import AudioLoadError, load_audio
+from fl_chord_key.chords import generate_progression
 from fl_chord_key.key import detect_key
 from fl_chord_key.pitch import extract_melody_notes
 from fl_chord_key.scale import match_scale
@@ -68,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.audio is None:
         print(f"fl-chord-key {__version__}")
         print("Usage: fl-chord-key [--bpm 120] [--grid half_bar] path\\to\\loop.wav")
-        print("Loaded audio → melody notes → key/scale → segments → (next) chords")
+        print("Loaded audio → melody notes → key/scale → segments → chords → (next) MIDI")
         return 0
 
     # Pipeline stage 1: turn the file into a normalized mono buffer.
@@ -132,7 +133,25 @@ def main(argv: list[str] | None = None) -> int:
             f"notes={len(seg.notes)} ({midi_list})"
         )
 
-    print("Next step on the roadmap: diatonic chord generation.")
+    # Pipeline stage 4b: one diatonic chord per non-empty segment.
+    if scale is None:
+        print("Chords       : (need a scale match first)")
+    else:
+        progression = generate_progression(
+            segments, tonic=scale.tonic, scale=scale.scale
+        )
+        if not progression:
+            print("Chords       : (none)")
+        else:
+            labels = " → ".join(c.label for c in progression)
+            print(f"Chords       : {labels}")
+            for chord in progression:
+                print(
+                    f"  [{chord.segment_index}] {chord.label:6}  "
+                    f"{chord.start_s:.3f}–{chord.end_s:.3f}s"
+                )
+
+    print("Next step on the roadmap: voice-leading polish + MIDI export.")
     return 0
 
 

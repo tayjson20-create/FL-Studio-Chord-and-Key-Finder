@@ -25,7 +25,7 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 ## Chords from melody
 
 - [x] Segment melody by bar / half-bar (tempo: detect or user-set)
-- [ ] Generate diatonic triads / simple 7ths that cover melody tones
+- [x] Generate diatonic triads / simple 7ths that cover melody tones
 - [ ] Basic voice-leading / root motion smoothing
 - [ ] Export labeled chord list + `.mid` file
 

@@ -130,7 +130,8 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] Key detection (tonic + major/minor with confidence)
 - [x] Specific scale matching + alternatives
 - [x] Melody segmentation (bar / half-bar, `--bpm` / `--grid`)
-- [ ] Chord generation + MIDI export
+- [x] Diatonic chord generation from melody segments
+- [ ] Voice-leading polish + MIDI export
 - [ ] Desktop sidecar UI
 
 ---
