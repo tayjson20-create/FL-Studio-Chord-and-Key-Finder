@@ -52,6 +52,31 @@ Labels for real stems come from the pack pages on [Colorosse](https://www.coloro
 3. **Real leads are mode-ambiguous** — relatives (Dorian ↔ Mixolydian ↔ major/minor) often swap the top pick; surfacing alternatives is doing real work.
 4. **Not every labeled “lead” is a monophonic melody** — Rust’s lead reads like an F-centered arpeggio, so pack key ≠ what pitch tracking hears.
 
+## Large tonic benchmark (Nottingham folk melodies)
+
+Six clips cannot tell a real improvement from luck, so
+`scripts/benchmark_nottingham.py` scores the scale matcher on 1,034 folk
+melodies from the [cleaned Nottingham Music Database](https://github.com/jukedeck/nottingham-dataset)
+(major/minor key signatures). It reads melody MIDI directly, so it tests
+key/scale logic only. The dataset is GPL-3, so it downloads into the
+gitignored `.cache/` on first run and is never committed.
+
+Baseline (2026-12-14): **tonic 79.2%**, tonic + major/minor 78.6%.
+
+### Tried and rejected: "home note" bonuses
+
+Adding a score bonus to candidates whose tonic matches a cue note:
+
+| Cue (bonus 0.10) | 6 labeled clips, top-1 | Nottingham tonic |
+|------------------|------------------------|------------------|
+| none | 3/6 | 79.2% |
+| lowest note | 4/6 (fixes Vellum) | 70.7% |
+| last note | 3/6, and drops a correct alternative | 85.6% |
+
+- The lowest note is the tonic in only 23% of real melodies, so the Vellum fix was overfitting.
+- The last note works for complete tunes, but a loop's last note is just where it wraps — on Arcade it points to E.
+- Arcade and Rust are labeled from the full track (bass + chords); their melodies alone point elsewhere. That is a job for surfacing alternatives, not reweighting.
+
 ## Next improvements (not done yet)
 
 - Prefer tonic candidates that appear in alternatives when confidence is low / gap is small.
