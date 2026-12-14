@@ -126,7 +126,7 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] README / roadmap
 - [x] App skeleton
 - [x] Audio load (normalized mono buffer)
-- [x] Melody pitch extraction (timed note events via librosa pYIN)
+- [x] Melody pitch extraction (timed note events via librosa pYIN; optional Basic Pitch backend)
 - [x] Key detection (tonic + major/minor with confidence)
 - [x] Specific scale matching + alternatives
 - [x] Melody segmentation (bar / half-bar, `--bpm` / `--grid`)
@@ -197,6 +197,14 @@ trackturn
 Drop a `.wav` / `.mp3` on the window (or click it to pick a file) to run the real analysis. TrackTurn estimates BPM from the loop on the first pass (you can still change it with the steppers). Use the play button on the results bar to hear the loop back. Changing BPM or grid re-runs analysis, and **Export MIDI** writes `<name>_chords.mid` next to the sample and opens Explorer with that file selected so you can drag it into FL. The pin button toggles always-on-top; the × closes the app.
 
 Opening `ui/trackturn-sidecar-mockup.html` in a plain browser still works as a design preview with demo data.
+
+---
+
+## Credits
+
+Default melody extraction uses [librosa](https://librosa.org/)’s **pYIN**.
+
+An optional multipitch backend wraps [**Basic Pitch**](https://github.com/spotify/basic-pitch) (Spotify Audio Intelligence Lab), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). It is not a required dependency; enable it in code with `extract_melody_notes(..., backend="basic_pitch")` after installing Basic Pitch yourself. If you use that backend in research, cite their ICASSP 2022 paper: [A Lightweight Instrument-Agnostic Model for Polyphonic Note Transcription and Multipitch Estimation](https://arxiv.org/abs/2203.09893).
 
 ---
 

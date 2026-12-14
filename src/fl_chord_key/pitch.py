@@ -1,28 +1,39 @@
 """Melody pitch extraction — pipeline stage 2.
 
 Takes a normalized mono AudioBuffer and returns timed note events
-(MIDI number + start/end times). Uses librosa's pYIN algorithm to
-estimate fundamental frequency (f0) frame-by-frame, then merges
-consecutive frames that share the same pitch into discrete notes.
+(MIDI number + start/end times). Default backend is librosa pYIN
+(classical monophonic f0). Optional ``basic_pitch`` backend uses
+Spotify Basic Pitch when you want multipitch transcription instead.
 
-Downstream stages (key/scale, chords) will consume these NoteEvents.
+Downstream stages (key/scale, chords) consume these NoteEvents.
 """
 
 from __future__ import annotations
 
+import os
+import tempfile
+import warnings
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
 
 import librosa
 import numpy as np
+import soundfile as sf
 
 from fl_chord_key.audio import AudioBuffer
 
 # Melody-ish pitch range: C2 (~65 Hz) through C7 (~2093 Hz).
-_FMIN_HZ = librosa.note_to_hz("C2")
-_FMAX_HZ = librosa.note_to_hz("C7")
+_FMIN_HZ = float(librosa.note_to_hz("C2"))
+_FMAX_HZ = float(librosa.note_to_hz("C7"))
 
 # Drop tiny blips — shorter than this is usually noise / onset jitter.
 _MIN_NOTE_DURATION_S = 0.045
+
+PitchBackend = Literal["pyin", "basic_pitch"]
+
+# Lazy-loaded Basic Pitch model (only if that backend is requested).
+_BASIC_PITCH_MODEL = None
 
 
 @dataclass(frozen=True)
@@ -33,7 +44,7 @@ class NoteEvent:
         midi: Nearest MIDI note number (A4 = 69 = 440 Hz).
         start_s: Note onset in seconds from the start of the buffer.
         end_s: Note offset in seconds.
-        confidence: Mean voiced probability over the note's frames (0–1).
+        confidence: Mean voiced probability / model amplitude (0–1).
     """
 
     midi: int
@@ -52,23 +63,36 @@ class NoteEvent:
         return librosa.midi_to_note(self.midi)
 
 
-def extract_melody_notes(buffer: AudioBuffer) -> list[NoteEvent]:
-    """Estimate melody notes from a mono audio buffer via pYIN.
+def extract_melody_notes(
+    buffer: AudioBuffer,
+    *,
+    backend: PitchBackend = "pyin",
+) -> list[NoteEvent]:
+    """Estimate melody notes from a mono audio buffer.
 
-    Steps:
-      1. Run probabilistic YIN (pYIN) → f0 Hz + voiced probability per frame.
-      2. Map voiced frames to nearest MIDI pitch.
-      3. Merge runs of the same MIDI into NoteEvents; drop short blips.
+    Args:
+        buffer: Normalized mono audio.
+        backend: ``\"pyin\"`` (default, monophonic) or ``\"basic_pitch\"``
+            (Spotify multipitch; requires basic-pitch + ONNX installed).
 
     Returns an empty list for silence or buffers with no voiced frames.
     """
     if buffer.num_samples == 0:
         return []
 
-    # Peak of near-silence stays ~0 after normalize; skip expensive pyin.
+    # Peak of near-silence stays ~0 after normalize; skip expensive work.
     if float(np.max(np.abs(buffer.samples))) < 1e-6:
         return []
 
+    if backend == "pyin":
+        return _extract_with_pyin(buffer)
+    if backend == "basic_pitch":
+        return _extract_with_basic_pitch(buffer)
+    raise ValueError(f"Unknown pitch backend: {backend!r}")
+
+
+def _extract_with_pyin(buffer: AudioBuffer) -> list[NoteEvent]:
+    """Classical monophonic f0 → merge frames into NoteEvents."""
     # f0: Hz or NaN when unvoiced. voiced_flag: bool. voiced_probs: 0–1.
     f0, voiced_flag, voiced_probs = librosa.pyin(
         buffer.samples.astype(np.float64, copy=False),
@@ -146,3 +170,69 @@ def _frames_to_notes(
         _flush(end_s)
 
     return notes
+
+
+def _extract_with_basic_pitch(buffer: AudioBuffer) -> list[NoteEvent]:
+    """Optional Spotify Basic Pitch backend (multipitch transcription)."""
+    try:
+        from basic_pitch.inference import predict
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        raise ImportError(
+            "basic_pitch backend requires: "
+            "pip install basic-pitch==0.4.0 --no-deps "
+            "and onnxruntime / pretty-midi / resampy / mir-eval "
+            "(see README)."
+        ) from exc
+
+    model = _get_basic_pitch_model()
+    tmp_path: Path | None = None
+    try:
+        tmp_path = _write_temp_wav(buffer)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            _model_output, _midi_data, note_events = predict(
+                str(tmp_path),
+                model,
+                minimum_frequency=_FMIN_HZ,
+                maximum_frequency=_FMAX_HZ,
+            )
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+
+    notes: list[NoteEvent] = []
+    for start, end, pitch_midi, amplitude, _bends in note_events:
+        start_s = float(start)
+        end_s = float(end)
+        if end_s - start_s < _MIN_NOTE_DURATION_S:
+            continue
+        notes.append(
+            NoteEvent(
+                midi=int(pitch_midi),
+                start_s=start_s,
+                end_s=end_s,
+                confidence=float(np.clip(float(amplitude), 0.0, 1.0)),
+            )
+        )
+    notes.sort(key=lambda n: (n.start_s, n.midi))
+    return notes
+
+
+def _get_basic_pitch_model():
+    """Load the ICASSP 2022 Basic Pitch model once per process."""
+    global _BASIC_PITCH_MODEL
+    if _BASIC_PITCH_MODEL is None:
+        from basic_pitch import ICASSP_2022_MODEL_PATH
+        from basic_pitch.inference import Model
+
+        _BASIC_PITCH_MODEL = Model(ICASSP_2022_MODEL_PATH)
+    return _BASIC_PITCH_MODEL
+
+
+def _write_temp_wav(buffer: AudioBuffer) -> Path:
+    """Persist the analysis buffer for Basic Pitch's file-path API."""
+    fd, name = tempfile.mkstemp(suffix=".wav", prefix="flck_pitch_")
+    os.close(fd)
+    path = Path(name)
+    sf.write(path, buffer.samples, buffer.sample_rate)
+    return path
