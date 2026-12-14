@@ -25,8 +25,5 @@ output/
 exports/
 *.mid
 !fixtures/**/*.mid
-
-# Local accuracy experiments (audio + harness stay on disk; results go in docs/)
-fixtures/labeled/
-scripts/build_labeled_fixtures.py
-scripts/eval_labeled_fixtures.py
+# Chord exports written next to fixtures when trying the CLI.
+fixtures/**/*_chords.mid

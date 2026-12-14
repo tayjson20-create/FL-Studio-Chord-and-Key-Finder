@@ -2,12 +2,11 @@
 
 Snapshot of accuracy checks before wiring the desktop drop UI.
 
-The audio files and local eval scripts stay on the machine (gitignored under
-`fixtures/labeled/` and `scripts/`) so we can try many samples without packing
-every experiment into GitHub. This doc is what we commit: what we tried and
-how the pipeline scored.
+The audio clips live in `fixtures/labeled/` and the harness in `scripts/`.
+`tests/test_labeled_accuracy.py` enforces a minimum accuracy per clip on every
+`pytest` run, so a scoring change cannot quietly make results worse.
 
-To reproduce locally (files must already be present under `fixtures/labeled/`):
+To reproduce:
 
 ```powershell
 python scripts/build_labeled_fixtures.py

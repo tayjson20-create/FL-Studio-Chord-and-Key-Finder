@@ -206,6 +206,8 @@ Default melody extraction uses [librosa](https://librosa.org/)’s **pYIN**.
 
 An optional multipitch backend wraps [**Basic Pitch**](https://github.com/spotify/basic-pitch) (Spotify Audio Intelligence Lab), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). It is not a required dependency; enable it in code with `extract_melody_notes(..., backend="basic_pitch")` after installing Basic Pitch yourself. If you use that backend in research, cite their ICASSP 2022 paper: [A Lightweight Instrument-Agnostic Model for Polyphonic Note Transcription and Multipitch Estimation](https://arxiv.org/abs/2203.09893).
 
+Real-world test loops in `fixtures/labeled/` are lead stems by [Colorosse](https://www.colorosse.com/assets/audio/music) (Oğuzhan Girgin): Arcade and Vellum under CC0-1.0, and [Rust](https://www.colorosse.com/assets/audio/music/rust-music-loop) under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Full per-file details are in [`fixtures/labeled/README.md`](fixtures/labeled/README.md).
+
 ---
 
 ## License

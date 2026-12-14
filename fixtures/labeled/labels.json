@@ -1,0 +1,92 @@
+{
+  "description": "Labeled melody fixtures for TrackTurn accuracy checks. Synthetic files have exact ground truth; real stems use pack labels.",
+  "fixtures": [
+    {
+      "file": "synth_c_major.wav",
+      "kind": "synthetic",
+      "tonic": "C",
+      "scale": "major",
+      "bpm": 120,
+      "duration_s": 4.0,
+      "license": "CC0-1.0 (generated for this repo)",
+      "source": "scripts/build_labeled_fixtures.py",
+      "credit": "TrackTurn fixtures",
+      "expected_chords_half_bar": [
+        "C",
+        "G",
+        "Am",
+        "F"
+      ],
+      "notes": "Ground-truth synthetic sine melody"
+    },
+    {
+      "file": "synth_a_natural_minor.wav",
+      "kind": "synthetic",
+      "tonic": "A",
+      "scale": "natural_minor",
+      "bpm": 100,
+      "duration_s": 4.8,
+      "license": "CC0-1.0 (generated for this repo)",
+      "source": "scripts/build_labeled_fixtures.py",
+      "credit": "TrackTurn fixtures",
+      "expected_chords_half_bar": [
+        "Am",
+        "Dm",
+        "Am",
+        "Am"
+      ],
+      "notes": "Ground-truth synthetic sine melody"
+    },
+    {
+      "file": "synth_d_dorian.wav",
+      "kind": "synthetic",
+      "tonic": "D",
+      "scale": "dorian",
+      "bpm": 110,
+      "duration_s": 4.363,
+      "license": "CC0-1.0 (generated for this repo)",
+      "source": "scripts/build_labeled_fixtures.py",
+      "credit": "TrackTurn fixtures",
+      "expected_chords_half_bar": [
+        "Dm",
+        "G",
+        "Dm",
+        "G"
+      ],
+      "notes": "Ground-truth synthetic sine melody"
+    },
+    {
+      "file": "arcade_a_aeolian_lead.wav",
+      "kind": "real_lead_stem",
+      "tonic": "A",
+      "scale": "natural_minor",
+      "bpm": 152,
+      "license": "CC0-1.0",
+      "source": "https://www.colorosse.com/assets/audio/music/arcade-music-loop",
+      "credit": "Colorosse (O\u011fuzhan Girgin)",
+      "notes": "Arcade lead stem; pack label A Aeolian (= natural minor)"
+    },
+    {
+      "file": "vellum_g_mixolydian_lead.wav",
+      "kind": "real_lead_stem",
+      "tonic": "G",
+      "scale": "mixolydian",
+      "bpm": 128,
+      "license": "CC0-1.0",
+      "source": "https://www.colorosse.com/assets/audio/music/vellum-music-loop",
+      "credit": "Colorosse (O\u011fuzhan Girgin)",
+      "notes": "Vellum lead stem; pack label G Mixolydian"
+    },
+    {
+      "file": "rust_d_dorian_lead.wav",
+      "kind": "real_lead_stem",
+      "tonic": "D",
+      "scale": "dorian",
+      "bpm": 108,
+      "license": "CC-BY-4.0",
+      "source": "https://www.colorosse.com/assets/audio/music/rust-music-loop",
+      "credit": "Colorosse (O\u011fuzhan Girgin)",
+      "notes": "Rust lead stem; pack label D Dorian \u2014 attribute Colorosse"
+    }
+  ]
+}
