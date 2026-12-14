@@ -135,6 +135,7 @@ Detailed checklist: [`docs/roadmap.md`](docs/roadmap.md).
 - [x] MIDI export (`--midi`)
 - [x] Desktop sidecar window (always-on-top, `trackturn`)
 - [x] Real drop → analysis in the window (+ MIDI export)
+- [x] Export MIDI reveals the file in Explorer (drag into FL)
 
 ---
 
@@ -193,7 +194,7 @@ trackturn
 # or: python -m fl_chord_key.desktop
 ```
 
-Drop a `.wav` / `.mp3` on the window (or click it to pick a file) to run the real analysis. TrackTurn estimates BPM from the loop on the first pass (you can still change it with the steppers). Use the play button on the results bar to hear the loop back. Changing BPM or grid re-runs analysis, and **Export MIDI** writes `<name>_chords.mid` next to the sample. The pin button toggles always-on-top; the × closes the app.
+Drop a `.wav` / `.mp3` on the window (or click it to pick a file) to run the real analysis. TrackTurn estimates BPM from the loop on the first pass (you can still change it with the steppers). Use the play button on the results bar to hear the loop back. Changing BPM or grid re-runs analysis, and **Export MIDI** writes `<name>_chords.mid` next to the sample and opens Explorer with that file selected so you can drag it into FL. The pin button toggles always-on-top; the × closes the app.
 
 Opening `ui/trackturn-sidecar-mockup.html` in a plain browser still works as a design preview with demo data.
 

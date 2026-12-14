@@ -1564,8 +1564,10 @@
         }
         const res = await api.export_midi();
         if (res.ok) {
-          flashExport("Saved " + baseName(res.path));
-          announcer.textContent = "MIDI saved to " + res.path;
+          // Explorer opens with the file selected; label nudges the FL drag step.
+          flashExport(res.revealed === false ? "Saved " + baseName(res.path) : "Ready to drag");
+          announcer.textContent = "MIDI saved to " + res.path
+            + (res.revealed === false ? "" : " — folder opened");
         } else {
           swapText(exportLabel, res.error);
           window.setTimeout(function () { swapText(exportLabel, "Export MIDI"); }, 1800);

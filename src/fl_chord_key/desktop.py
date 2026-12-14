@@ -7,6 +7,7 @@ which is the `SidecarApi` object below:
     drop / click a file → analyze() runs the real pipeline → UI shows results
     Play                 → audio_data_url() feeds the loop to an HTML audio element
     Export MIDI          → export_midi() writes <name>_chords.mid beside the audio
+                           then reveals that file in Explorer (Windows) for drag into FL
 
 Run with `trackturn` (after `pip install -e .[ui]`) or `python -m fl_chord_key.desktop`.
 """
@@ -16,6 +17,8 @@ from __future__ import annotations
 import base64
 import json
 import mimetypes
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -38,6 +41,45 @@ AUDIO_FILE_TYPES = ("Audio loops (*.wav;*.mp3;*.flac;*.ogg)",)
 
 # Keep in-window playback light: data URLs for huge files freeze the UI.
 _MAX_PLAYBACK_BYTES = 12 * 1024 * 1024
+
+
+def reveal_in_explorer(path: str | Path) -> bool:
+    """Open the system file browser with ``path`` selected (Windows Explorer).
+
+    Used after MIDI export so the producer can drag the ``.mid`` into FL Studio
+    without hunting for the file. Failures are soft — export still succeeded.
+
+    Returns:
+        True if a reveal command was started, False if skipped or launch failed.
+    """
+    target = Path(path).expanduser().resolve()
+    if not target.exists():
+        return False
+    try:
+        if sys.platform == "win32":
+            # /select, highlights the file; Explorer often exits non-zero even on success.
+            subprocess.Popen(
+                ["explorer", f"/select,{target}"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return True
+        if sys.platform == "darwin":
+            subprocess.Popen(
+                ["open", "-R", str(target)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            return True
+        # Linux: open the parent folder (no standard "select file" flag).
+        subprocess.Popen(
+            ["xdg-open", str(target.parent)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return True
+    except OSError:
+        return False
 
 
 class SidecarApi:
@@ -126,7 +168,11 @@ class SidecarApi:
         return result.to_dict()
 
     def export_midi(self) -> dict:
-        """Write the last analysis' chords to a .mid file next to the audio."""
+        """Write the last analysis' chords to a .mid file next to the audio.
+
+        On success, also opens Explorer (or the OS equivalent) with the file
+        selected so it is ready to drag into FL Studio.
+        """
         with self._lock:
             result = self._last_result
         if result is None:
@@ -135,7 +181,13 @@ class SidecarApi:
             out_path = export_result_midi(result)
         except (AnalysisError, OSError) as exc:
             return {"ok": False, "error": str(exc) or "Could not write MIDI"}
-        return {"ok": True, "path": str(out_path)}
+        # Reveal is best-effort; a failed Explorer launch must not fail the export.
+        revealed = False
+        try:
+            revealed = reveal_in_explorer(out_path)
+        except Exception:  # noqa: BLE001 — never turn a UI flash into an error
+            revealed = False
+        return {"ok": True, "path": str(out_path), "revealed": revealed}
 
     def audio_data_url(self) -> dict:
         """Return the last analyzed loop as a browser-playable data URL.

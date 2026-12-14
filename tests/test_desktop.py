@@ -7,8 +7,10 @@ JavaScript-callable methods change the right window properties.
 from __future__ import annotations
 
 import time
+from unittest.mock import patch
 
-from fl_chord_key.desktop import UI_FILE, SidecarApi
+from fl_chord_key.chords import ChordEvent
+from fl_chord_key.desktop import UI_FILE, SidecarApi, reveal_in_explorer
 
 
 class _FakeWindow:
@@ -70,6 +72,76 @@ def test_export_before_analyze_is_refused() -> None:
     """Export MIDI needs an analysis first."""
     data = SidecarApi().export_midi()
     assert data == {"ok": False, "error": "Analyze a loop first"}
+
+
+def _result_with_one_chord(wav_path):
+    """Minimal AnalysisResult that export_result_midi can write."""
+    from fl_chord_key.analysis import AnalysisResult
+
+    return AnalysisResult(
+        path=wav_path,
+        bpm=120.0,
+        bpm_detected=True,
+        grid="half_bar",
+        duration_s=1.0,
+        note_count=1,
+        key_label="C major",
+        scale_label="C Major",
+        scale_confidence=0.9,
+        alternatives=[],
+        progression=[
+            ChordEvent(
+                label="C",
+                pitch_classes=(0, 4, 7),
+                start_s=0.0,
+                end_s=1.0,
+                segment_index=0,
+                voiced_midi=(60, 64, 67),
+            )
+        ],
+    )
+
+
+def test_export_midi_reveals_written_file(tmp_path) -> None:
+    """After a successful write, Export asks the OS to select the .mid file."""
+    wav = tmp_path / "loop.wav"
+    wav.write_bytes(b"RIFF" + b"\x00" * 12)
+    api = SidecarApi()
+    api._last_result = _result_with_one_chord(wav)
+
+    with patch("fl_chord_key.desktop.reveal_in_explorer", return_value=True) as reveal:
+        data = api.export_midi()
+
+    assert data["ok"] is True
+    assert data["revealed"] is True
+    written = (tmp_path / "loop_chords.mid").resolve()
+    assert written.is_file()
+    assert data["path"] == str(written)
+    reveal.assert_called_once_with(written)
+
+
+def test_export_midi_still_ok_when_reveal_fails(tmp_path) -> None:
+    """Explorer failing must not turn a good export into an error for the UI."""
+    wav = tmp_path / "loop.wav"
+    wav.write_bytes(b"RIFF" + b"\x00" * 12)
+    api = SidecarApi()
+    api._last_result = _result_with_one_chord(wav)
+
+    with patch(
+        "fl_chord_key.desktop.reveal_in_explorer",
+        side_effect=RuntimeError("no desktop"),
+    ):
+        data = api.export_midi()
+
+    assert data["ok"] is True
+    assert data["revealed"] is False
+    assert (tmp_path / "loop_chords.mid").is_file()
+
+
+def test_reveal_in_explorer_missing_file_is_false(tmp_path) -> None:
+    """Do not launch Explorer for a path that was never written."""
+    missing = tmp_path / "nope.mid"
+    assert reveal_in_explorer(missing) is False
 
 
 def test_audio_data_url_before_analyze_is_refused() -> None:

@@ -35,10 +35,11 @@ Ship one checkbox at a time. Check it off only after it works and is committed.
 - [x] Drop audio in → real analysis in the window
 - [x] Chord strip UI (labels + confidence)
 - [x] Play / pause the uploaded loop in the window
-- [ ] Drag / drop or one-click MIDI into FL workflow
+- [x] One-click MIDI into FL workflow (Export reveals `.mid` in Explorer)
 
 ## Explicitly later (not v1)
 
+- Drag MIDI out of TrackTurn into FL (native drag-from-window)
 - Drum stem stripping
 - Vocals
 - Fancy voicings (Drop-2, open, etc.)
