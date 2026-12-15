@@ -116,6 +116,14 @@ def match_scale(notes: list[NoteEvent]) -> ScaleResult | None:
     )
 
 
+def is_known_scale(tonic: str, scale: str) -> bool:
+    """True if ``tonic`` (e.g. ``"F#"``) and ``scale`` (e.g. ``"dorian"``) are ones we support.
+
+    Used to validate a scale the producer picks by hand before building chords.
+    """
+    return tonic in _PC_NAMES and scale in _SCALE_INTERVALS
+
+
 def _rank_scales(histogram: np.ndarray) -> list[ScaleGuess]:
     """Score every tonic × scale pair; return best-first."""
     guesses: list[ScaleGuess] = []

@@ -86,8 +86,10 @@ def _result_with_one_chord(wav_path):
         duration_s=1.0,
         note_count=1,
         key_label="C major",
-        scale_label="C Major",
+        tonic="C",
+        scale="major",
         scale_confidence=0.9,
+        user_picked=False,
         alternatives=[],
         progression=[
             ChordEvent(
@@ -166,8 +168,10 @@ def test_audio_data_url_returns_playable_payload(tmp_path) -> None:
         duration_s=0.1,
         note_count=0,
         key_label="C major",
-        scale_label="C Major",
+        tonic="C",
+        scale="major",
         scale_confidence=0.5,
+        user_picked=False,
         alternatives=[],
         progression=[],
     )

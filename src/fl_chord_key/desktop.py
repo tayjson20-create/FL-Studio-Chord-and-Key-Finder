@@ -142,11 +142,15 @@ class SidecarApi:
         )
         return str(picked[0]) if picked else None
 
-    def analyze(self, path: str, bpm=None, grid: str = "half_bar") -> dict:
+    def analyze(
+        self, path: str, bpm=None, grid: str = "half_bar", tonic=None, scale=None
+    ) -> dict:
         """Run the full pipeline on ``path`` and return display-ready results.
 
         Pass ``bpm=None`` (or omit it) to estimate tempo from the audio.
         Pass a number to force that tempo (BPM steppers / re-run).
+        Pass ``tonic`` + ``scale`` (e.g. ``"G"``, ``"mixolydian"``) when the
+        producer picked one of the alternatives; chords follow that scale.
 
         Returns ``{"ok": True, ...}`` on success or ``{"ok": False, "error": msg}``
         with a short message the window can show directly.
@@ -157,8 +161,11 @@ class SidecarApi:
             bpm_arg = None
         else:
             bpm_arg = float(bpm)
+        scale_choice = (str(tonic), str(scale)) if tonic and scale else None
         try:
-            result = analyze_file(path, bpm=bpm_arg, grid=str(grid))
+            result = analyze_file(
+                path, bpm=bpm_arg, grid=str(grid), scale_choice=scale_choice
+            )
         except AnalysisError as exc:
             return {"ok": False, "error": str(exc)}
         except Exception:  # noqa: BLE001 — never leave the UI spinning on a crash

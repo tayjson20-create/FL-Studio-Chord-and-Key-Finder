@@ -72,6 +72,35 @@ def test_unsupported_extension_is_a_friendly_error(tmp_path: Path) -> None:
         analyze_file(bad)
 
 
+def test_alternatives_carry_ids_the_ui_can_send_back(c_major_loop: Path) -> None:
+    """Each alternative includes raw tonic + scale ids, not just a display label."""
+    data = analyze_file(c_major_loop, bpm=120).to_dict()
+    assert data["userPicked"] is False
+    assert data["alternatives"], "a plain arpeggio should fit several scales"
+    assert {"label", "score", "tonic", "scaleId"} <= set(data["alternatives"][0])
+
+
+def test_picking_an_alternative_rebuilds_chords_in_that_scale(c_major_loop: Path) -> None:
+    """Choosing A natural minor re-roots the result; the old top pick stays listed."""
+    detected = analyze_file(c_major_loop, bpm=120)
+    picked = analyze_file(c_major_loop, bpm=120, scale_choice=("A", "natural_minor"))
+
+    assert picked.scale_label == "A Natural Minor"
+    assert picked.user_picked is True
+    # Switching back must be one click away.
+    assert (detected.tonic, detected.scale) in [
+        (alt.tonic, alt.scale) for alt in picked.alternatives
+    ]
+    # The chosen scale is not repeated in its own alternatives.
+    assert ("A", "natural_minor") not in [(a.tonic, a.scale) for a in picked.alternatives]
+
+
+def test_unknown_scale_choice_is_a_friendly_error(c_major_loop: Path) -> None:
+    """A bad pick from the UI fails clearly instead of building nonsense chords."""
+    with pytest.raises(AnalysisError, match="Unknown scale"):
+        analyze_file(c_major_loop, scale_choice=("H", "major"))
+
+
 def test_export_writes_mid_next_to_audio(c_major_loop: Path) -> None:
     """Export MIDI drops `<name>_chords.mid` beside the analyzed sample."""
     result = analyze_file(c_major_loop)
